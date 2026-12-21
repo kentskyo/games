@@ -4,20 +4,33 @@ A public, automatically updated gallery for browser games and interactive HTML, 
 
 Bunny Balloons is included as the first playable game. The gallery itself is responsive, searchable by title, description, or tag, and generated from the games in the repository.
 
-## 1. Public URLs
+## 1. Live website and project location
 
-Replace `USERNAME` with the GitHub account or organization that owns the repository.
+The repository is published and was verified in a browser on December 21, 2026.
 
-| Page | Public URL |
+| Resource | Address |
 |---|---|
-| Game gallery | `https://USERNAME.github.io/games/` |
-| Bunny Balloons | `https://USERNAME.github.io/games/balloons` |
-| Any future game | `https://USERNAME.github.io/games/SLUG` |
+| GitHub repository | [github.com/kentskyo/games](https://github.com/kentskyo/games) |
+| Public game gallery | [kentskyo.com/games/](https://kentskyo.com/games/) |
+| Bunny Balloons | [kentskyo.com/games/balloons/](https://kentskyo.com/games/balloons/) |
+| Future game | `https://kentskyo.com/games/SLUG/` |
+| GitHub Pages gallery alias | [kentskyo.github.io/games/](https://kentskyo.github.io/games/) |
+| GitHub Pages game alias | [kentskyo.github.io/games/balloons](https://kentskyo.github.io/games/balloons) |
+| GitHub Actions | [github.com/kentskyo/games/actions](https://github.com/kentskyo/games/actions) |
 
-GitHub Pages may redirect a game directory URL to its canonical form with a trailing slash, such as `/games/balloons/`. Relative asset paths resolve from that directory.
+The GitHub Pages addresses redirect to the existing `kentskyo.com` custom domain. A game directory URL without a trailing slash may redirect to the canonical directory URL with a trailing slash. The directory path is preserved.
 
-The project is prepared and tested locally. The actual public URLs become active after the repository has been pushed to GitHub and a Pages deployment has succeeded.
+The dedicated local working repository is **`D:\workspace\games`**. It contains the existing Git history and tracks `origin/main` at `https://github.com/kentskyo/games.git`.
 
+Open this folder as an existing project or workspace in Codex whenever you want to develop or publish a game. Use the same repository for every game. The dated task folders and old downloadable ZIP files are historical artifacts; use the dedicated checkout as your active source.
+
+To open and inspect the project in PowerShell:
+
+```powershell
+Set-Location "D:\workspace\games"
+git status
+git remote -v
+```
 ## 2. Repository layout
 
 The outer `games/` is the repository root. Its inner `games/` directory holds source game folders.
@@ -36,6 +49,7 @@ games/                          # repository root
 │   └── build-site.mjs          # generate index and stage deployable site
 ├── .gitignore
 ├── .nojekyll                   # empty file
+├── AGENTS.md                   # guidance for Codex chats in this project
 ├── games.json                  # generated gallery data
 ├── index.html                  # gallery interface
 └── README.md                   # this guide
@@ -66,7 +80,7 @@ The build copies game assets recursively, preserving the internal directory stru
 
 ## 3. Requirements
 
-- A GitHub account to own the public repository and configure its Pages settings.
+- Access to the existing GitHub repository to push changes. Visitors do not need a GitHub account.
 - Git for committing and pushing files. Download it from [git-scm.com](https://git-scm.com/downloads).
 - Node.js for local builds. Node.js 24 is the version selected by the GitHub Actions workflow. No package installation is needed.
 - Python 3 for the optional local HTTP server.
@@ -83,90 +97,46 @@ python --version
 Get-Command gh -ErrorAction SilentlyContinue
 ```
 
-## 4. First-time publishing
+## 4. Connect or recover the existing project
 
-### A. Create an empty public repository on GitHub
+The initial repository creation, first push, and Pages configuration are complete. On this computer, use the existing checkout at `D:\workspace\games`. You do not need to create another repository or run `git init` again.
 
-1. Sign in to GitHub and open [github.com/new](https://github.com/new).
-2. Choose the account or organization that should own the site.
-3. Enter **games** as the repository name.
-4. Select **Public** visibility.
-5. Leave the options to create a README, .gitignore, or license unchecked. The local project already contains its own files and Git history.
-6. Click **Create repository**.
-
-If a repository called `games` already exists, review its contents and remote history first. Do not overwrite an unrelated repository.
-
-### B. Connect the local repository and push
-
-The prepared local project has already been initialized on branch `main` and committed. If you are working on the original computer, open PowerShell and run:
+If you need a fresh checkout on another computer, choose the desired parent directory and clone the existing repository:
 
 ```powershell
-Set-Location "D:\projects\2026-12-20\create-a-fun-twist-on-a\games"
-
+git clone https://github.com/kentskyo/games.git
+Set-Location games
 git status
-git branch --show-current
 git remote -v
 ```
 
-If you downloaded and extracted the source ZIP to a different location, open PowerShell in the extracted outer `games` directory. The ZIP contains the tracked project files without Git history. Initialize and commit them once:
+Git may prompt you to authenticate when pushing. The website remains publicly accessible without authentication. Use your own Git author details or your GitHub noreply email if you prefer to keep your email address out of public commit metadata.
+
+If your local remote is missing, connect it from the repository root:
 
 ```powershell
-git init -b main
-git add --all
-git commit -m "Initialize games gallery"
-```
-
-Git may ask you to configure an author name and email before committing. Use your own details or your GitHub-provided noreply email if you prefer to keep your email address out of public commit metadata.
-
-Connect the empty GitHub repository. Replace `USERNAME` with its owner.
-
-```powershell
-git remote add origin https://github.com/USERNAME/games.git
+git remote add origin https://github.com/kentskyo/games.git
 git push -u origin main
 ```
 
-If `origin` already exists, check it with `git remote -v`. When that remote is the intended repository, use `git push -u origin main`. If you intentionally need to point it to the new repository, use:
+If `origin` already exists, inspect it using `git remote -v`. Only change it when it points to the wrong repository:
 
 ```powershell
-git remote set-url origin https://github.com/USERNAME/games.git
-git push -u origin main
+git remote set-url origin https://github.com/kentskyo/games.git
 ```
 
-Complete any GitHub authentication prompts. Ordinary Git authentication is required for the repository owner to push, while public website visitors do not need to log in.
+### Pages configuration (already completed)
 
-### Optional GitHub CLI method
+The repository uses a custom GitHub Actions workflow. If you ever need to restore its Pages settings:
 
-If `gh` is installed, you can use it **instead of** creating the empty repository manually in steps A and B. From the committed local repository:
+1. Open [GitHub Pages settings](https://github.com/kentskyo/games/settings/pages) as an administrator or maintainer.
+2. Under **Build and deployment**, set **Source** to **GitHub Actions**.
+3. Skip the suggested Static HTML and Jekyll workflow templates. The project's `.github/workflows/pages.yml` is already configured to generate the gallery and stage the correct URL layout.
+4. Open [Actions](https://github.com/kentskyo/games/actions), select **Deploy games to GitHub Pages**, click **Run workflow**, select `main`, and run it.
 
-```powershell
-gh auth login
-gh auth status
-gh repo create games --public --source=. --remote=origin --push
-```
+After both the build and deployment jobs succeed, open the [public gallery](https://kentskyo.com/games/) and the [direct Bunny Balloons URL](https://kentskyo.com/games/balloons/).
 
-Use the following Pages configuration step afterward. The CLI is not required for routine updates.
-
-### C. Enable GitHub Pages using GitHub Actions
-
-1. Open `https://github.com/USERNAME/games` while signed in as an administrator or maintainer.
-2. Open **Settings**.
-3. Select **Pages** in the sidebar.
-4. Under **Build and deployment**, find **Source** and select **GitHub Actions**.
-5. Keep the workflow already included in this project. There is no need to create another workflow from a suggested template.
-
-The included workflow deploys the contents of `_site/`. Selecting a branch-based publishing source would bypass that layout and produce different paths.
-
-### D. Run the initial deployment and verify
-
-1. Open the repository's **Actions** tab.
-2. Select **Deploy games to GitHub Pages**.
-3. Click **Run workflow**, select branch `main`, and confirm the run.
-4. Wait for both the build and deployment jobs to succeed.
-5. Open **Settings > Pages** or the deployment job to find the published URL.
-6. In a private or signed-out browser window, open the gallery and click Bunny Balloons. Also open its direct URL.
-
-The manual workflow run is useful when the first push occurred before the Pages source was enabled. After that, pushing to `main` automatically runs it.
-
+Future pushes to `main` trigger this workflow automatically.
 ## 5. Local preview and testing
 
 From the repository root:
@@ -191,25 +161,95 @@ To generate the gallery JSON without staging the full site, run:
 node scripts/build-index.mjs
 ```
 
-## 6. Add a new single-file game
+## 6. Publish a game created in chat
+
+There are two convenient approaches. Use the same dedicated repository and Pages workflow for both.
+
+### A. Create the game directly in the Codex project (recommended)
+
+1. In Codex, open or add the existing project folder `D:\workspace\games` and start a new chat in that project. If a chat opens in a dated task folder, switch to the dedicated Games project before editing.
+2. Describe the game you want, including its proposed name or slug.
+3. Ask Codex to save the game's actual static source inside the repository and publish it. The included `AGENTS.md` provides the project-specific layout and build instructions.
+
+Example prompt:
+
+> Create a two-player browser game called Memory Match with colorful graphics and responsive controls. Use the existing Games repository at D:\workspace\games. Save the game as games/memory-match/index.html, its assets in the same folder, and optional meta.json. Run the site build, test the game and gallery, then commit and push to main. Return the live URL https://kentskyo.com/games/memory-match/ and report whether deployment succeeded.
+
+You can use an existing game as the starting point for revisions. Mention its slug and ask Codex to update the existing folder so it keeps its public URL.
+
+A project-aware Codex chat can create the files, regenerate the index, run local checks, and commit the changes. Publishing still requires an authenticated Git push. If the chat environment cannot reach GitHub, the agent can leave the tested commit ready for you to push from your own PowerShell:
+
+```powershell
+Set-Location "D:\workspace\games"
+git status
+git push
+```
+
+### B. Import a game made in an ordinary ChatGPT conversation
+
+If the game was created as an interactive preview in a normal chat, request its underlying browser-ready files. A preview embedded in the conversation alone is not an independently hosted HTML file.
+
+For a standalone game, ask:
+
+> Export this playable game as a complete downloadable HTML file with its CSS and JavaScript included. Make it compatible with static GitHub Pages hosting and avoid root-relative asset paths. Name the file memory-match.html. Include a title, short description, and suggested tags.
+
+Download the resulting HTML file. If the file is saved in your ChatGPT Library, download it from there. You can also copy the complete exported HTML from a code block into a UTF-8 file if a download is unavailable.
+
+In PowerShell, from the dedicated repository, use a new unique slug and copy the file into that game's own folder. This example assumes the file was downloaded to your Downloads directory:
+
+```powershell
+Set-Location "D:\workspace\games"
+
+$slug = "memory-match"
+$gameFolder = Join-Path (Get-Location).Path "games\$slug"
+New-Item -ItemType Directory -Path $gameFolder
+Copy-Item -LiteralPath "$env:USERPROFILE\Downloads\memory-match.html" `
+    -Destination (Join-Path $gameFolder "index.html")
+```
+
+The entry file inside the game folder must be called `index.html`, regardless of the original download filename. Use a new slug when publishing a new game. If updating a game, intentionally replace that existing game's entry file and preserve any required assets.
+
+For a multi-file game, ask for a ZIP containing a complete static website with `index.html` plus its CSS, JavaScript, images, audio, and data files. Download and extract the ZIP. Place the actual game folder under `D:\workspace\games\games\SLUG\`. Confirm that `index.html` is directly inside that slug folder, with no accidental extra folder level. Preserve the internal asset structure so relative paths still resolve.
+
+Optionally create `meta.json` alongside the game's `index.html` using the format in section 9.
+
+### C. Build, commit, and publish
+
+Whether the game was created directly or imported, the final steps are the same:
+
+```powershell
+Set-Location "D:\workspace\games"
+
+node scripts/build-site.mjs
+git status
+git add games/ games.json
+git diff --cached --stat
+git commit -m "Add Memory Match game"
+git push
+```
+
+Check [the Actions page](https://github.com/kentskyo/games/actions) for a successful build and deployment. After publishing, the game automatically appears on [the gallery](https://kentskyo.com/games/) and can be opened directly at `https://kentskyo.com/games/memory-match/`.
+
+To preview it before pushing, follow section 5 and open `http://localhost:8000/memory-match/`. For revisions, rebuild the site and test again. See section 11 for routine updates.
+## 7. Add a new single-file game
 
 For a standalone HTML game named, for example, **Memory Match**:
 
 1. Create the folder `games/memory-match/` inside the repository.
 2. Copy the game's HTML into that folder and name it `index.html`.
 3. Ensure the HTML includes a descriptive title such as `<title>Memory Match</title>`.
-4. Optionally create the metadata file described in section 8.
-5. Build locally, test, commit, and push as described in section 10.
+4. Optionally create the metadata file described in section 9.
+5. Build locally, test, commit, and push as described in section 11.
 
 The gallery will automatically include the game, and the deployed URL will be:
 
 ```text
-https://USERNAME.github.io/games/memory-match
+https://kentskyo.com/games/memory-match/
 ```
 
 No additional gallery card or navigation link needs to be written by hand.
 
-## 7. Add a multi-file game
+## 8. Add a multi-file game
 
 Keep every required file inside that game's own source folder. For example:
 
@@ -253,7 +293,7 @@ Leading slashes refer to the host root and can bypass the `/games/` repository p
 
 Keep filenames and references consistent in case. Windows may tolerate a case mismatch that fails on GitHub Pages.
 
-## 8. Optional gallery metadata
+## 9. Optional gallery metadata
 
 Create `meta.json` inside a game folder to add a short description, date, and searchable tags.
 
@@ -277,7 +317,7 @@ The gallery title is taken from the game's HTML `<title>`. If no title is presen
 
 Use short, unique slugs made of lowercase letters, digits, and hyphens. For example, `space-adventure` becomes `/games/space-adventure/`. Avoid names that conflict with root files such as `index.html` and `games.json`.
 
-## 9. How the automatic build works
+## 10. How the automatic build works
 
 `scripts/build-index.mjs` scans the immediate subfolders of the source `games/` directory. Each folder with an `index.html` is included. Hidden folders and folders without an entry point are skipped.
 
@@ -298,7 +338,7 @@ The workflow in `.github/workflows/pages.yml` runs on pushes to `main` or manual
 
 The deployment job runs after the build job has succeeded, with the `github-pages` environment and the required Pages and identity-token permissions. The workflow's concurrency setting prevents overlapping deployments.
 
-## 10. Routine updates
+## 11. Routine updates
 
 From the repository root, after adding, modifying, or removing games:
 
@@ -319,11 +359,11 @@ Only meaningful source files and the generated `games.json` need to be committed
 
 If you edit the gallery's design, make the changes in the repository root `index.html`, build locally, and commit the change.
 
-## 11. Common issues
+## 12. Common issues
 
 | Issue | What to check |
 |---|---|
-| Public gallery returns 404 | Correct account and repository name, public repository visibility, Pages source set to GitHub Actions, successful deployment |
+| Public gallery returns 404 | Correct live URL, public repository visibility, Pages source set to GitHub Actions, successful deployment |
 | Extra `games/games/` in URL | Use the included staging workflow. Public game folders are copied to the site root rather than nested within another games folder. |
 | New game does not appear | Check that it is inside `games/SLUG/` with an exact lowercase `index.html`, then check the workflow run. |
 | Build fails | Open Actions, select the latest run, inspect the build logs and correct reported HTML/metadata or file errors. |
@@ -334,15 +374,15 @@ If you edit the gallery's design, make the changes in the repository root `index
 | First push was before Pages was enabled | Set the Pages source to GitHub Actions and manually run the supplied workflow on `main`. |
 | No Git commit author configured | Configure your own Git author name and email; use a GitHub noreply address if desired. |
 
-## 12. Privacy and public hosting
+## 13. Privacy and public hosting
 
 The repository is public, including its source history. Treat anything committed in the repository or generated for publication as public. Do not include API credentials, private files, personally identifying data, or content you do not have permission to distribute. A browser-delivered API key can be inspected by visitors.
 
 `.gitignore` excludes the generated site, local dependencies, common desktop files, and environment files, but review changes before committing. Keep all runtime logic and any required data suitable for static public hosting.
 
-## 13. Verification and official documentation
+## 14. Verification and official documentation
 
-The prepared project has been tested for automatic game discovery, metadata validation, gallery search, desktop and mobile layout, correctly shortened repository-relative URLs, multi-file asset staging, and Bunny Balloons gameplay. Public GitHub Pages deployment requires the first-time publishing steps above and remains to be verified on the actual GitHub account.
+The prepared project has been tested for automatic game discovery, metadata validation, gallery search, desktop and mobile layout, correctly shortened repository-relative URLs, multi-file asset staging, and Bunny Balloons gameplay. The GitHub Pages deployment succeeded on December 21, 2026. The live gallery and Bunny Balloons were opened successfully in Chrome, including navigation from the gallery and direct access through the GitHub Pages alias. Both resolved to the existing custom domain.
 
 Additional GitHub documentation:
 
