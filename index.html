@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A collection of browser games and interactive experiments. Open any game and play for free.">
+  <title>Codex Games</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --bg: #101316;
+      --surface: #1a2024;
+      --line: #303a40;
+      --text: #f5f7f4;
+      --muted: #b0bfc3;
+      --accent: #c8f57c;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: radial-gradient(ellipse at 70% 0%, #263b32 0%, var(--bg) 40rem); color: var(--text); min-height: 100vh; }
+    a { color: inherit; }
+    .container { width: min(1120px, 100% - 40px); margin-inline: auto; }
+    header { display: flex; align-items: center; gap: 12px; padding: 28px 0; border-bottom: 1px solid var(--line); font-weight: 800; letter-spacing: -.02em; }
+    .mark { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: var(--accent); color: #1a301a; font-size: 23px; line-height: 1; }
+    main { padding: 64px 0 72px; }
+    .intro { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 24px; margin-bottom: 42px; }
+    h1 { margin: 0; font-size: clamp(2.4rem, 7vw, 4.6rem); line-height: 1.05; letter-spacing: -.055em; }
+    .intro p { margin: 16px 0 0; max-width: 590px; color: var(--muted); font-size: 1.125rem; line-height: 1.6; }
+    .search { min-width: min(290px, 100%); flex: 0 1 310px; }
+    label { display: block; color: var(--muted); font-size: .85rem; margin-bottom: 8px; font-weight: 600; }
+    input { width: 100%; color: var(--text); background: #141a1d; border-radius: 12px; border: 1px solid var(--line); padding: 13px 15px; font: inherit; }
+    input::placeholder { color: #a3b0b3; }
+    a:focus-visible, input:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+    .status { margin: 0 0 16px; color: var(--muted); font-size: .92rem; line-height: 1.5; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 20px; }
+    .card {
+      display: flex; flex-direction: column; text-decoration: none; background: var(--surface); border: 1px solid var(--line);
+      border-radius: 20px; overflow: hidden; min-height: 250px; max-width: 440px; transition: transform .15s, border-color .15s;
+    }
+    .card:hover { transform: translateY(-4px); border-color: var(--accent); }
+    .card-content { display: flex; flex-direction: column; align-items: flex-start; gap: 13px; flex: 1; padding: 25px; }
+    .card-heading { display: flex; width: 100%; justify-content: space-between; align-items: flex-start; gap: 14px; }
+    h2 { margin: 0; font-size: 1.5rem; letter-spacing: -.03em; overflow-wrap: anywhere; }
+    .card-description { margin: 0; color: var(--muted); line-height: 1.55; overflow-wrap: anywhere; }
+    .tags { display: flex; flex-wrap: wrap; gap: 7px; }
+    .tag { border: 1px solid #3b484c; background: #252f32; border-radius: 999px; padding: 4px 9px; color: #d4e1e0; font-size: .76rem; overflow-wrap: anywhere; }
+    .card-footer { margin-top: auto; padding-top: 14px; display: flex; width: 100%; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+    time { color: var(--muted); font-size: .8rem; }
+    .play { display: inline-flex; gap: 8px; align-items: center; color: #132913; font-weight: 750; font-size: .94rem; background: var(--accent); border-radius: 10px; padding: 10px 14px; }
+    .symbol { flex: none; display: grid; place-items: center; width: 58px; height: 58px; border: 1px solid #456054; background: #263b32; border-radius: 15px; font-size: 27px; }
+    .empty { color: var(--muted); text-align: center; padding: 48px 16px; border: 1px dashed var(--line); border-radius: 15px; }
+    footer { border-top: 1px solid var(--line); padding: 24px 0; color: var(--muted); font-size: .86rem; }
+    @media(max-width: 600px) {
+      .container { width: calc(100% - 32px); }
+      header { padding: 20px 0; }
+      main { padding-top: 42px; }
+      .search { flex-basis: 100%; }
+      .card { max-width: none; }
+      .intro { margin-bottom: 28px; }
+    }
+    @media(prefers-reduced-motion: reduce) { .card { transition: none; } .card:hover { transform: none; } }
+  </style>
+</head>
+<body>
+  <header class="container"><span class="mark" aria-hidden="true">✦</span><span>Codex Games</span></header>
+  <main class="container">
+    <div class="intro">
+      <div>
+        <h1>Play &amp; explore.</h1>
+        <p>Browser games and interactive experiments. Jump into any experience and play right away.</p>
+      </div>
+      <div class="search">
+        <label for="search">Find an experience</label>
+        <input type="search" id="search" placeholder="Search games or tags" autocomplete="off">
+      </div>
+    </div>
+    <p class="status" id="status" aria-live="polite">Loading experiences…</p>
+    <div class="grid" id="gallery"></div>
+    <noscript><p>Enable JavaScript to view the full gallery. You can still <a href="./games/balloons/">play Bunny Balloons</a>.</p></noscript>
+  </main>
+  <footer class="container">Free to play · No sign-in required</footer>
+  <script type="module">
+    const search = document.querySelector('#search');
+    const gallery = document.querySelector('#gallery');
+    const status = document.querySelector('#status');
+    const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeZone: 'UTC' });
+    let games = [];
+
+    const element = (type, className, content) => {
+      const node = document.createElement(type);
+      if (className) node.className = className;
+      if (content !== undefined) node.textContent = content;
+      return node;
+    };
+
+    function cardFor(game) {
+      const card = element('a', 'card');
+      card.href = './games/' + encodeURIComponent(game.slug) + '/';
+      card.setAttribute('aria-label', 'Open ' + game.title);
+      const content = element('div', 'card-content');
+      const heading = element('div', 'card-heading');
+      heading.append(element('h2', '', game.title));
+      const symbol = element('span', 'symbol', game.slug === 'balloons' ? '🐰' : '✦');
+      symbol.setAttribute('aria-hidden', 'true');
+      heading.append(symbol);
+      content.append(heading);
+      if (game.description) content.append(element('p', 'card-description', game.description));
+      if (game.tags.length) {
+        const tags = element('div', 'tags');
+        for (const tag of game.tags) tags.append(element('span', 'tag', tag));
+        content.append(tags);
+      }
+      const footer = element('div', 'card-footer');
+      if (game.date) {
+        const time = element('time', '', dateFormat.format(new Date(game.date + 'T00:00:00Z')));
+        time.dateTime = game.date;
+        footer.append(time);
+      }
+      const play = element('span', 'play', 'Open →');
+      footer.append(play);
+      content.append(footer);
+      card.append(content);
+      return card;
+    }
+
+    function render() {
+      const query = search.value.trim().toLowerCase();
+      const matches = games.filter(game =>
+        [game.title, game.description, ...game.tags].join(' ').toLowerCase().includes(query)
+      );
+      status.textContent = query
+        ? matches.length + ' of ' + games.length + ' experiences'
+        : games.length + ' experience' + (games.length === 1 ? '' : 's');
+      gallery.replaceChildren(...matches.map(cardFor));
+      if (!matches.length) {
+        gallery.append(element('div', 'empty', games.length ? 'No matching experiences.' : 'No experiences have been added yet.'));
+      }
+    }
+
+    try {
+      const response = await fetch('./games.json', { cache: 'no-cache' });
+      if (!response.ok) throw Error('HTTP ' + response.status);
+      games = await response.json();
+      search.addEventListener('input', render);
+      render();
+    } catch (error) {
+      status.textContent = 'Could not load the gallery. Refresh the page to try again.';
+      if (location.protocol === 'file:') status.textContent = 'For local preview, serve this folder over HTTP as described in README.md.';
+      const link = element('a', 'play', 'Play Bunny Balloons →');
+      link.href = './games/balloons/index.html';
+      gallery.replaceChildren(link);
+      console.error(error);
+    }
+  </script>
+</body>
+</html>

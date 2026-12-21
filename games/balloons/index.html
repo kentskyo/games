@@ -1,0 +1,92 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Bunny Balloons</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#443352;background:linear-gradient(#8cdafa,#dcf8ff 80%);font: bold 17px "Trebuchet MS",sans-serif;min-height:100svh;position:relative;isolation:isolate;padding:24px 4vw 65px}
+button,input{font:inherit;color:inherit}button{cursor:pointer;background:#fffdf4;border:2.5px solid;border-radius:16px;box-shadow:0 4px #443352;padding:10px 16px;transition:.12s}button:hover:enabled{transform:translateY(-2px);filter:brightness(1.04)}button:active:enabled{transform:translateY(3px);box-shadow:none}button:focus-visible,input:focus{outline:4px solid #795ac9;outline-offset:2px}
+header,main,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:14px}header{max-width:1190px;margin:auto}nav button{border-radius:50%;padding:10px;width:46px;height:46px}svg{display:block}h1,h2,.cta,.score strong{font-family:"Arial Rounded MT Bold","Arial Black",system-ui,sans-serif;font-weight:1000;letter-spacing:-.045em}h1{margin:0;font-size:clamp(30px,3.5vw,50px);transform:rotate(-3deg);color:#fffaf0;-webkit-text-stroke:6px #443352;paint-order:stroke;text-shadow:0 5px #443352}h1 span{color:#ff95ae}
+#land{position:absolute;bottom:0;left:0;width:100%;height:26%;z-index:-1}.cloud{position:absolute;z-index:-2;width:19%;opacity:.88}
+main{max-width:1030px;margin:clamp(34px,7vh,90px) auto 0;justify-content:center;gap:5%}
+figure{width:44%;margin:0;position:relative;text-align:center}#art{width:100%;max-height:65vh;overflow:visible;animation:float 4s ease-in-out infinite}#fly{transition:transform .65s} @keyframes float{50%{transform:translateY(-9px)}}
+section{width:51%;max-width:520px;text-align:center}article,dialog{border:3px solid #443352;border-radius:32px;background:#fffcf2;padding:clamp(22px,3vw,38px);box-shadow:0 7px #443352,0 15px 0 #44335218;color:inherit}
+.score{display:flex;align-items:center;justify-content:space-around;margin:0 auto 20px;gap:8px;font-size:15px}.score b{display:flex;gap:10px;align-items:center;background:#ffb5c7;border:2px solid;border-radius:30px;padding:5px 6px 5px 14px}.score b:last-child{background:#b6a5ff}.score strong{display:grid;place-items:center;background:white;border-radius:50%;width:30px;height:30px;font-size:19px}
+small{font-size:13px;text-transform:uppercase;letter-spacing:1.8px;color:#775492}h2{font-size:clamp(26px,3vw,37px);margin:8px 0;line-height:1.14}p{font-weight:500;line-height:1.45;margin:10px 0 23px}label{display:block;text-align:left;font-size:15px;margin:18px 0 7px}em{font-style:normal;font-weight:400;color:#75667d}.field{position:relative}input{width:100%;border:2px solid #887b92;padding:14px;border-radius:14px;background:white;min-width:0}#secret{padding-right:55px}#eye{position:absolute;right:4px;top:4px;box-shadow:none;background:none;border:none;padding:10px}
+.cta{width:100%;background:#ff829f;font-size:21px;padding:13px;margin-top:23px;letter-spacing:-.02em}dialog{max-width:min(420px,92vw)}dialog::backdrop{background:#31204473}dialog p{margin-bottom:0}
+#slots{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin:20px 0;font-size:clamp(18px,2.2vw,29px)}#slots i{display:inline-block;width:1em;border-bottom:3px solid;margin:1px;font-style:normal}
+#keys{display:grid;grid-template-columns:repeat(7,1fr);gap:9px 5px}#keys button{padding:8px 0;border-radius:10px;box-shadow:0 3px #443352}#keys button:disabled{background:#e4deea;box-shadow:none;color:#81788a;cursor:default;text-decoration:line-through}#keys .hit:disabled{background:#97e5bd;color:#285546;text-decoration:none}#status{margin:12px 0 16px;font-size:15px}#answer{overflow-wrap:anywhere;color:#88386c;font-size:26px}
+@media(max-width:760px){body{padding:16px 12px 55px}main{flex-direction:column;margin:16px auto;gap:8px}figure{width:100%}#art{height:clamp(155px,27vh,240px)}section{width:100%}nav{gap:8px}nav button{width:38px;height:38px;padding:6px}h1{font-size:clamp(21px,6vw,32px);-webkit-text-stroke-width:4px}article{padding:20px 16px}.score{font-size:13px;margin-bottom:10px}.score b{gap:5px;padding-left:10px}p{margin:8px 0 12px;font-size:16px}label{margin-top:12px}input{padding:11px}.cta{margin-top:16px}#eye{top:1px}#land{height:18%}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<header><h1>Bunny <span>Balloons</span></h1><nav><button aria-label="Sound" id=sound></button><button aria-label="How to play" id=help style="font-size:22px;line-height:20px">?</button><button aria-label="Restart match" id=reset><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10a8.5 8.5 0 1 1 1 7M4 4v6h6"/></svg></button></nav></header>
+<svg id=land viewBox="0 0 1400 200" preserveAspectRatio="none"><defs><g id=flower><path d="M0 0V35Q-25 8 0 23Q21 4 0 29" fill="#66af71" stroke="#66af71" stroke-width="4"/><path fill="#fffcec" d="M-6-6C-12-26 12-26 6-6C27-16 27 10 8 5C22 24-1 26 0 10C-6 29-24 14-9 4C-28 8-24-17-6-6"/><circle r="7" fill="#ffb747"/></g></defs><path fill="#a0deb5" d="M0 0Q300 10 600 170Q1080 0 1400 15V200H0"/><path fill="#c8ed97" d="M0 120Q380 0 900 132Q1250 50 1400 95V200H0"/><path fill="#9cda87" d="M0 150Q270 95 740 190Q1190 60 1400 125V200H0"/><g id=flowers></g></svg>
+<main><figure><svg id=art role=img aria-label="Bunny floating on colorful balloons" viewBox="0 0 440 530" fill="#fffaf0" stroke="#493551" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+<defs><path id=star d="M0-19Q2-3 15 0Q2 3 0 19Q-2 3-15 0Q-2-3 0-19" fill="#ffe579" stroke-width="2.5"/></defs>
+<use href="#star" x="45" y="211"/><use href="#star" x="380" y="80"/><use href="#star" x="362" y="378"/><use href="#star" x="100" y="460"/>
+<g id=fly><g id=ropes stroke-width="2.4" fill="none"></g><g id=balls></g>
+<g transform="rotate(9 220 410)">
+<circle cx="277" cy="466" r="24"/><ellipse cx="211" cy="461" rx="61" ry="50"/><ellipse cx="166" cy="499" rx="23" ry="28"/><ellipse cx="246" cy="499" rx="23" ry="28"/>
+<g fill="#ffb3bc" stroke="none"><ellipse cx="165" cy="501" rx="11" ry="13"/><ellipse cx="246" cy="501" rx="11" ry="13"/></g>
+<path fill="#ff708d" d="M245 423Q310 430 330 397L326 422L348 431Q297 462 241 443Z"/><rect x="156" y="411" width="107" height="36" rx="18" fill="#ff708d"/>
+<ellipse cx="151" cy="455" rx="21" ry="29" transform="rotate(40 151 455)"/><ellipse cx="266" cy="454" rx="20" ry="28" transform="rotate(-32 266 454)"/>
+<path d="M157 335C98 227 169 194 190 321Q210 316 230 321C230 194 308 221 264 333C350 401 266 441 207 436C124 441 83 383 157 335Z"/>
+<path stroke="#ffb4be" stroke-width="16" d="M166 311Q152 281 154 265M250 308Q255 269 264 263"/>
+<g fill="#493551" stroke="none"><ellipse cx="165" cy="376" rx="8" ry="11"/><ellipse cx="251" cy="376" rx="8" ry="11"/><path d="M201 381Q208 377 215 381Q209 394 201 381"/></g>
+<g fill="white" stroke="none"><circle cx="163" cy="372" r="3"/><circle cx="249" cy="372" r="3"/></g>
+<path id=mouth d="M193 390Q200 400 208 387Q215 400 223 390" fill="none" stroke-width="3.5"/><g fill="#ffa4ad" stroke="none"><ellipse cx="147" cy="393" rx="14" ry="8"/><ellipse cx="269" cy="393" rx="14" ry="8"/></g></g></g></svg></figure>
+<section><div class=score><b>Player 1 <strong>0</strong></b><span>Round 1</span><b>Player 2 <strong>0</strong></b></div><article id=panel></article></section></main>
+<dialog id=modal></dialog>
+<script>
+const $=id=>document.getElementById(id),panel=$('panel'),modal=$('modal')
+for(let [x,y,w] of [[-6,21,23],[26,16,13],[78,22,26],[2,59,17],[84,62,20],[38,52,11]])document.body.insertAdjacentHTML('afterbegin','<svg class="cloud" style="left:'+Math.min(x,100-w)+'%;top:'+y+'%;width:'+w+'%" viewBox="0 0 200 80"><path fill="#fff" d="M25 76C-8 76-5 34 32 39C43-13 113-9 122 33Q155 13 166 47C203 38 208 76 177 76Z"/></svg>')
+for(let [x,y] of [[30,146],[106,110],[152,155],[343,148],[530,168],[1100,151],[1290,137],[1365,152]])$('flowers').innerHTML+='<use href="#flower" x="'+x+'" y="'+y+'"/>'
+let score=[0,0],round=1,setter=0,word='',hint='',used,miss,playing=false,enabled=true,ctx
+function tone(f){if(!enabled)return;try{ctx??=new AudioContext();let o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f;o.frequency.exponentialRampToValueAtTime(f*.65,ctx.currentTime+.16);g.gain.value=.09;g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.2);o.connect(g).connect(ctx.destination);o.start();o.stop(ctx.currentTime+.21)}catch{}}
+function sound(){ $('sound').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" d="M3 9H7L13 4V20L7 15H3Z"/><path d="'+(enabled?'M16 9Q19 12 16 15M19 5Q25 12 19 19':'M17 10L22 15M17 15L22 10')+'"/></svg>';$('sound').setAttribute('aria-pressed',enabled)}
+sound();$('sound').onclick=()=>{enabled=!enabled;sound();tone(690)}
+function popup(title,body,reset=false){modal.innerHTML='<h2>'+title+'</h2><p>'+body+'</p><button class=cta id=closeBtn>'+(reset?'Keep playing':'Got it')+'</button>'+(reset?'<br><br><button id=again>Restart match</button>':'');$('closeBtn').onclick=()=>modal.close();if(reset)$('again').onclick=restart;modal.showModal()}
+$('help').onclick=()=>popup('How to play','The setter enters a secret while the other player looks away. Add a clue if you like.<br><br>The guesser picks letters. Each miss pops a balloon. Solve the word to score a point. If all six pop, the setter scores.<br><br>Swap jobs each round. First to 3 wins!')
+$('reset').onclick=()=>popup('Start over?','This clears both scores and the current word.',true)
+function restart(){modal.close();round=1;score=[0,0];setter=0;setup()}
+function draw(){
+let ropes='',balls=''
+;[[220,66,'#ffd65d'],[132,94,'#b29aff'],[306,99,'#6ae0c0'],[86,167,'#ff9670'],[344,172,'#ffacdc'],[215,160,'#ff688c']].forEach(([x,y,color],i)=>{
+if([3,4,1,2,0,5].indexOf(i)<miss)return
+ropes+='<path d="M'+x+' '+(y+56)+' Q'+x+' 255 210 349"/>'
+balls+='<g transform="translate('+x+' '+y+')"><path fill="'+color+'" d="M0 49L-8 65H8Z"/><path fill="'+color+'" d="M0 55C-29 55-52 15-52-6A52 52 0 1 1 52-6C52 19 27 55 0 55Z"/><path stroke="white" stroke-width="10" opacity=".8" d="M-33-14Q-30-30-16-35"/><circle cx="-34" cy="2" r="4" fill="white" stroke="none"/></g>'})
+$('ropes').innerHTML=ropes;$('balls').innerHTML=balls;$('fly').style.transform='translateY('+(miss===6?65:miss*6)+'px)'
+$('art').setAttribute('aria-label','Bunny with '+(6-miss)+' balloons')
+}
+function scores(){document.querySelectorAll('strong').forEach((n,i)=>n.textContent=score[i]);document.querySelector('.score span').textContent='Round '+round}
+function setup(){
+playing=false;miss=0;word=hint='';draw();scores()
+panel.innerHTML='<small>Player '+(setter+1)+' • Word setter</small><h2>Pick a secret word</h2><p>Player '+(2-setter)+', look away for a moment!</p><form autocomplete=off><label for=secret>Secret word or phrase</label><div class=field><input type=password id=secret autocomplete=new-password maxlength=24 required placeholder="Type your secret…" spellcheck=false><button type=button id=eye aria-label="Show secret"><svg width=23 height=23 viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2"><path d="M2 12Q12-3 22 12Q12 27 2 12Z"/><circle cx=12 cy=12 r=3 /></svg></button></div><label for=clue>Clue <em>(optional)</em></label><input id=clue maxlength=50 placeholder="Give a little hint…"><button class=cta>Lock it in &nbsp; →</button></form>'
+const input=$('secret');input.oninput=()=>input.setCustomValidity('')
+$('eye').onclick=()=>{input.type=input.type==='text'?'password':'text';$('eye').setAttribute('aria-label',input.type==='text'?'Hide secret':'Show secret');$('eye').style.opacity=input.type==='text'?.5:1}
+panel.querySelector('form').onsubmit=e=>{e.preventDefault();let v=input.value.trim().replace(/ +/g,' ')
+if(!/^[a-zA-Z ]+$/.test(v)||v.split(' ').some(s=>s.length>14)){input.setCustomValidity('Use A–Z and spaces, up to 14 letters per word.');input.reportValidity();return}
+word=v.toUpperCase();hint=$('clue').value.trim();input.value='';tone(600)
+panel.innerHTML='<small>Secret locked</small><h2>Over to Player '+(2-setter)+'!</h2><p>Guess the letters before all six balloons pop. Keep Bunny in the air!</p><button class=cta id=start>Ready to guess →</button>';$('start').onclick=start}
+}
+function start(){
+playing=true;used=new Set()
+panel.innerHTML='<small>Player '+(2-setter)+' • Guesser</small><h2>Keep Bunny flying!</h2><div id=cluetext style="overflow-wrap:anywhere"></div><div id=slots></div><div role=status id=status></div><div id=keys></div>'
+$('cluetext').textContent=hint?'Clue • '+hint:''
+for(let c of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'){let b=document.createElement('button');b.textContent=c;b.id='key'+c;b.onclick=()=>guess(c);$('keys').append(b)}update()
+}
+function update(msg='Pick a letter'){
+$('slots').innerHTML=word.split(' ').map(s=>'<span style="white-space:nowrap;font-size:min(1em,'+(76/s.length)+'vw,'+(390/s.length)+'px)">'+[...s].map(c=>'<i>'+(used.has(c)?c:'&nbsp;')+'</i>').join('')+'</span>').join('')
+$('status').textContent=msg+' • '+(6-miss)+' balloon'+(miss===5?'':'s')+' left'
+}
+function guess(c){
+if(!playing||used.has(c))return
+used.add(c);let hit=word.includes(c),b=$('key'+c);b.disabled=true
+if(hit){b.className='hit';tone(820)}else{miss++;tone(215);draw()}
+update(hit?'Nice guess!':'Pop!')
+let won=[...word].every(l=>l===' '||used.has(l))
+if(!won&&miss<6)return
+playing=false;let winner=won?1-setter:setter,done=++score[winner]===3;scores()
+panel.innerHTML='<small>Player '+(winner+1)+(done?' wins the match!':' scores a point!')+'</small><h2>'+(won?'Bunny saved!':'Soft landing!')+'</h2><p>The secret was</p><div id=answer></div><button class=cta id=next>'+(done?'Play again':'Swap roles →')+'</button>'
+$('answer').textContent=word;$('next').onclick=done?restart:()=>{setter=1-setter;round++;setup()}
+if(won||done)[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f),100*i))
+}
+document.addEventListener('keydown',e=>{if(playing&&!modal.open&&!e.repeat&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&/^[a-z]$/i.test(e.key))guess(e.key.toUpperCase())})
+setup()
+</script></html>
