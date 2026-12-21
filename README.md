@@ -37,11 +37,11 @@ Everything under `games/` will be public, so do not place credentials or private
 With Node.js installed, run from the repository root:
 
 ```sh
-node scripts/build-index.mjs
-python -m http.server 8000
+node scripts/build-site.mjs
+python -m http.server 8000 --directory _site
 ```
 
-Open http://localhost:8000/ in your browser. The gallery fetches `games.json`,
+Open http://localhost:8000/ in your browser. The build stages the public layout in `_site/`. The gallery fetches `games.json`,
 so opening its HTML directly from the filesystem may not work. Individual
 self-contained games can still work by opening their HTML files directly.
 
@@ -75,9 +75,12 @@ and run it. This also works if the first push ran before Pages was enabled.
 
 Once the deployment finishes, the public website is available at
 `https://USERNAME.github.io/games/`; the sample game is at
-`https://USERNAME.github.io/games/games/balloons/`.
+`https://USERNAME.github.io/games/balloons` (the server may redirect to the trailing slash).
 
 For future updates, simply push to `main`. The workflow regenerates
-`games.json` and stages `index.html`, `games.json`, `.nojekyll`, and
-`games/` as the official Pages artifact. Repository tooling is kept out of the
-published website.
+`games.json` and creates the published site in `_site/` with the gallery,
+`.nojekyll`, and each game's folder directly at the site root. For example,
+the source file `games/balloons/index.html` is staged at
+`_site/balloons/index.html`. This keeps the public URL short while retaining
+the organized source layout. Only the contents of `_site/` are uploaded;
+`_site/` itself is ignored by Git and repository tooling stays out of the site.

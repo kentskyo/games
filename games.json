@@ -2,7 +2,7 @@
   {
     "slug": "balloons",
     "title": "Bunny Balloons",
-    "url": "./games/balloons/",
+    "url": "./balloons/",
     "description": "Take turns picking secret words and guessing letters. Keep Bunny floating by saving the balloons! First to three points wins.",
     "date": "2026-12-20",
     "tags": [

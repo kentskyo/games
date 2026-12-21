@@ -78,7 +78,7 @@ for (const entry of entries) {
   games.push({
     slug,
     title,
-    url: `./games/${encodeURIComponent(slug)}/`,
+    url: `./${encodeURIComponent(slug)}/`,
     ...meta
   });
 }

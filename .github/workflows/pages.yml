@@ -26,13 +26,8 @@ jobs:
           node-version: '24'
       - name: Configure Pages
         uses: actions/configure-pages@v5
-      - name: Generate gallery index
-        run: node scripts/build-index.mjs
-      - name: Prepare static site
-        run: |
-          mkdir -p _site
-          cp index.html games.json .nojekyll _site/
-          cp -R games _site/
+      - name: Generate gallery index and prepare static site
+        run: node scripts/build-site.mjs
       - name: Upload site
         uses: actions/upload-pages-artifact@v4
         with:

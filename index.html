@@ -76,7 +76,7 @@
     </div>
     <p class="status" id="status" aria-live="polite">Loading experiences…</p>
     <div class="grid" id="gallery"></div>
-    <noscript><p>Enable JavaScript to view the full gallery. You can still <a href="./games/balloons/">play Bunny Balloons</a>.</p></noscript>
+    <noscript><p>Enable JavaScript to view the full gallery. You can still <a href="./balloons/">play Bunny Balloons</a>.</p></noscript>
   </main>
   <footer class="container">Free to play · No sign-in required</footer>
   <script type="module">
@@ -95,7 +95,7 @@
 
     function cardFor(game) {
       const card = element('a', 'card');
-      card.href = './games/' + encodeURIComponent(game.slug) + '/';
+      card.href = game.url;
       card.setAttribute('aria-label', 'Open ' + game.title);
       const content = element('div', 'card-content');
       const heading = element('div', 'card-heading');
@@ -147,7 +147,7 @@
       status.textContent = 'Could not load the gallery. Refresh the page to try again.';
       if (location.protocol === 'file:') status.textContent = 'For local preview, serve this folder over HTTP as described in README.md.';
       const link = element('a', 'play', 'Play Bunny Balloons →');
-      link.href = './games/balloons/index.html';
+      link.href = './balloons/index.html';
       gallery.replaceChildren(link);
       console.error(error);
     }
