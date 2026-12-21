@@ -59,12 +59,12 @@ gallery. The deployment workflow always generates it again. Don't edit it by han
 
 ## Publish for the first time
 
-Create an empty **public** GitHub repository named `codex-games`. Leave the
+Create an empty **public** GitHub repository named `games`. Leave the
 options to initialize a README, .gitignore, or license unchecked. From this
 local repository on branch `main`, connect the new remote (replace USERNAME):
 
 ```sh
-git remote add origin https://github.com/USERNAME/codex-games.git
+git remote add origin https://github.com/USERNAME/games.git
 git push -u origin main
 ```
 
@@ -74,8 +74,8 @@ select **Deploy games to GitHub Pages**, click **Run workflow**, select `main`,
 and run it. This also works if the first push ran before Pages was enabled.
 
 Once the deployment finishes, the public website is available at
-`https://USERNAME.github.io/codex-games/`; the sample game is at
-`https://USERNAME.github.io/codex-games/games/balloons/`.
+`https://USERNAME.github.io/games/`; the sample game is at
+`https://USERNAME.github.io/games/games/balloons/`.
 
 For future updates, simply push to `main`. The workflow regenerates
 `games.json` and stages `index.html`, `games.json`, `.nojekyll`, and
