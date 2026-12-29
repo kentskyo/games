@@ -4,9 +4,20 @@ This repository hosts the public games gallery at https://kentskyo.com/games/. T
 
 Read `README.md` for the full local preview, chat-to-game publishing, and maintenance instructions.
 
-- Put a new game in `games/<slug>/index.html`, with its assets in that same game folder. Include a meaningful HTML title and optional `meta.json`. Reuse the existing slug when revising a published game.
-- Use relative asset paths and browser-ready static HTML, CSS, and JavaScript.
-- Run `node scripts/build-site.mjs` to generate `games.json` and stage the deployable site in `_site/`. Test the staged gallery and game as appropriate. Keep source changes outside `_site/`, which is rebuilt and ignored by Git.
+## Defaults for new games
+
+Build every new game, including imports, as an independently installable progressive web app (PWA) with offline play unless the user explicitly requests otherwise. Use `games/balloons/` as a working example.
+
+- Put the game in `games/<slug>/index.html` with a meaningful title. Keep its assets in the same folder and use relative paths and browser-ready static HTML, CSS, and JavaScript. Reuse the existing slug when revising a published game.
+- Link `./game.webmanifest` from the game page. Set `id`, `start_url` and `scope` to `./` and `display` to `standalone`. Supply game-specific `icon-192.png`, `icon-512.png` and an Apple touch icon.
+- Register `./sw.js` and cache the entry page and every asset needed to play, including audio. Support offline launches from both the directory URL and `index.html`. Show **Game cached for offline play** when ready. Give each game a unique cache prefix, delete only its own old caches and bump the cache version when game files change.
+- Create `meta.json` with the exact tag `PWA` in `tags`. This enables the gallery's **Install** button alongside **Open**. When the game opens with `#install`, import `../install.js` and call `showInstallGuide(document.title)` for browsers that need manual installation steps.
+- Write a player guide in `games/<slug>/README.md` covering the live link, player count, objective, controls, installation, offline play and save behavior. Link it from the root README's **Published games** table. Keep both guides current when revising the game.
+
+## Build, verify and publish
+
+- Run `node scripts/build-site.mjs` to generate `games.json` and stage the deployable site in `_site/`. Keep source changes outside `_site/`, which is rebuilt and ignored by Git.
+- For new or updated games, serve `_site/` on localhost. Verify **Open** starts the game, **Install** targets its manifest and `#install` shows the correct guide. Wait for offline readiness, stop the server, reopen the direct game URL and play a round to check that the game and its assets work offline.
 - The public game URL is `https://kentskyo.com/games/<slug>/`. The staging script places each game directly at the public site root.
 - When the user asks to publish, review intended changes, commit them, and push to `main` if authenticated Git access is available. Check the GitHub Actions deployment or report if it cannot be verified. If GitHub is unreachable from the chat environment, prepare the tested local commit and give the user the exact push command.
 - Keep credentials and private data out of this public repository.
