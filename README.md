@@ -73,7 +73,7 @@ games/                          # repository root
 │   │   ├── index.html
 │   │   ├── game.webmanifest    # app identity, launch path and icons
 │   │   ├── sw.js               # offline cache
-│   │   ├── meta.json           # optional gallery metadata
+│   │   ├── meta.json           # gallery metadata with the PWA tag
 │   │   ├── sugoi.wav
 │   │   └── …                   # app icons
 │   └── bens-black-dragon-battle/
@@ -83,8 +83,10 @@ games/                          # repository root
 │       ├── sw.js               # offline cache
 │       └── …                   # metadata, scripts, styles and artwork
 ├── scripts/
-│   ├── build-index.mjs         # discover games and generate games.json
-│   └── build-site.mjs          # generate index and stage deployable site
+│   ├── build-index.mjs         # discover and validate games before writing games.json
+│   ├── build-site.mjs          # generate index and stage deployable site
+│   ├── validate-game.mjs       # PWA and player guide checks
+│   └── validate-game.test.mjs  # build regression tests
 ├── .gitignore
 ├── .nojekyll                   # empty file
 ├── AGENTS.md                   # guidance for Codex chats in this project
@@ -212,7 +214,7 @@ There are two convenient approaches. Use the same dedicated repository and Pages
 
 Example prompt:
 
-> Create a two-player browser game called Memory Match with colorful graphics and responsive controls. Use the existing Games repository at D:\workspace\games. Save the game as games/memory-match/index.html, its assets in the same folder, and optional meta.json. Run the site build, test the game and gallery, then commit and push to main. Return the live URL https://kentskyo.com/games/memory-match/ and report whether deployment succeeded.
+> Create a two-player browser game called Memory Match with colorful graphics and responsive controls. Use the existing Games repository at D:\workspace\games. Save it in games/memory-match/ as an offline PWA with gallery installation and a README.md player guide. Run the site build, test the game and gallery, then commit and push to main. Return the live URL https://kentskyo.com/games/memory-match/ and report whether deployment succeeded.
 
 You can use an existing game as the starting point for revisions. Mention its slug and ask Codex to update the existing folder so it keeps its public URL.
 
@@ -250,7 +252,7 @@ The entry file inside the game folder must be called `index.html`, regardless of
 
 For a multi-file game, ask for a ZIP containing a complete static website with `index.html` plus its CSS, JavaScript, images, audio, and data files. Download and extract the ZIP. Place the actual game folder under `D:\workspace\games\games\SLUG\`. Confirm that `index.html` is directly inside that slug folder, with no accidental extra folder level. Preserve the internal asset structure so relative paths still resolve.
 
-Optionally create `meta.json` alongside the game's `index.html` using the format in section 9.
+Complete the [PWA checklist](#pwa-checklist) for the imported game and add `meta.json` using the format in section 9.
 
 ### C. Build, commit, and publish
 
@@ -277,7 +279,7 @@ For a standalone HTML game named, for example, **Memory Match**:
 1. Create the folder `games/memory-match/` inside the repository.
 2. Copy the game's HTML into that folder and name it `index.html`.
 3. Ensure the HTML includes a descriptive title such as `<title>Memory Match</title>`.
-4. Optionally create the metadata file described in section 9.
+4. Add the [PWA files and player guide](#pwa-checklist), including the metadata described in section 9. The gameplay code can stay in the HTML file.
 5. Build locally, test, commit, and push as described in section 11.
 
 The gallery will automatically include the game, and the deployed URL will be:
@@ -290,13 +292,19 @@ No additional gallery card or navigation link needs to be written by hand.
 
 ## 8. Add a multi-file game
 
-Keep every required file inside that game's own source folder. For example:
+Keep game assets inside the game's source folder. A typical layout looks like this.
 
 ```text
 games/
 └── space-adventure/
     ├── index.html
+    ├── README.md
     ├── meta.json
+    ├── game.webmanifest
+    ├── sw.js
+    ├── icon-192.png
+    ├── icon-512.png
+    ├── apple.png
     ├── styles.css
     ├── scripts/
     │   └── game.js
@@ -332,15 +340,15 @@ Leading slashes refer to the host root and can bypass the `/games/` repository p
 
 Keep filenames and references consistent in case. Windows may tolerate a case mismatch that fails on GitHub Pages.
 
-## 9. Optional gallery metadata
+## 9. Gallery metadata
 
-Create `meta.json` inside a game folder to add a short description, date, and searchable tags.
+Create `meta.json` inside each game folder. Include the exact tag `PWA` to enable the gallery's **Install** button.
 
 ```json
 {
   "description": "Match pairs of cards before the timer runs out.",
   "date": "2026-12-21",
-  "tags": ["Puzzle", "Memory", "Single player"]
+  "tags": ["PWA", "Puzzle", "Memory", "Single player"]
 }
 ```
 
@@ -348,17 +356,30 @@ Create `meta.json` inside a game folder to add a short description, date, and se
 |---|---|---|
 | `description` | String | Optional summary on the gallery card |
 | `date` | ISO calendar date, YYYY-MM-DD | Optional displayed date and newest-first ordering |
-| `tags` | Array of strings | Optional gallery labels and search terms |
+| `tags` | Array of strings | Required, including `PWA`. Additional labels are searchable. |
 
-All three fields are optional. JSON does not support comments or dangling commas. An invalid metadata file or date fails the build with an error identifying the game.
+JSON does not support comments or dangling commas. An invalid metadata file or date fails the build with an error identifying the game.
 
-The gallery title is taken from the game's HTML `<title>`. If no title is present, the generator creates a title from the folder name. Entries with dates sort newest first, and entries sharing a date or without dates sort by title.
+The gallery title comes from the required HTML `<title>`. Entries with dates sort newest first, and entries sharing a date or without dates sort by title.
 
 Use short, unique slugs made of lowercase letters, digits, and hyphens. For example, `space-adventure` becomes `/games/space-adventure/`. Avoid names that conflict with root files such as `index.html` and `games.json`.
 
 ## 10. How the automatic build works
 
-`scripts/build-index.mjs` scans the immediate subfolders of the source `games/` directory. Each folder with an `index.html` is included. Hidden folders and folders without an entry point are skipped.
+`scripts/build-index.mjs` checks each visible subfolder of `games/` containing `index.html`, `meta.json`, `game.webmanifest` or `sw.js`. This catches an accidentally deleted entry page. Both build commands report validation errors together by game and stop before replacing `games.json` or clearing `_site/`.
+
+### PWA checklist
+
+Use [Bunny Balloons](games/balloons/) as a working example. The same checks run locally and in the Pages build.
+
+- Include a nonempty `README.md` player guide, a titled `index.html` and a valid `meta.json` with the `PWA` tag.
+- Link `game.webmanifest` and an Apple touch PNG from the HTML. Give the manifest a name, set `id`, `start_url` and `scope` to `./`, and use `standalone` display. Declare general-purpose `icon-192.png` and `icon-512.png`. The build checks PNG dimensions against the manifest.
+- Register `./sw.js` from an inline or linked script. Show **Game cached for offline play** when ready. Handle `#install` with the shared `../install.js` guide.
+- Follow the existing classic workers' install, activate and fetch handlers. Use a game-specific cache prefix and a literal `const files = ['index.html', ...]` array in `sw.js`. Include the manifest, icons and gameplay assets. Check exact filename case, including in nested folders.
+
+The validator reads source files without running game code. It checks common literal references in HTML, CSS and JavaScript against the cache list. It cannot prove that dynamically constructed URLs, browser installation prompts or offline gameplay work. Run the [offline test](#check-offline-play-before-a-trip) as well. To test the validator itself, run `node --test scripts/validate-game.test.mjs`. The tests change disposable game copies.
+
+### Site generation
 
 For each game, the generated JSON contains its slug, title, relative URL, description, date, and tags. The gallery fetches this file to populate its responsive card grid and search filter. Do not maintain `games.json` manually.
 

@@ -1,6 +1,7 @@
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { validateGame } from './validate-game.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const gamesDir = path.join(root, 'games');
@@ -20,10 +21,6 @@ function decodeTitle(value) {
     }
     return namedEntities[entity.toLowerCase()] ?? raw;
   }).replace(/\s+/g, ' ').trim();
-}
-
-function fallbackTitle(slug) {
-  return slug.replace(/[-_]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
 }
 
 function readMeta(text, slug) {
@@ -52,28 +49,37 @@ function readMeta(text, slug) {
 }
 
 const games = [];
+const problems = [];
+const cachePrefixes = new Map();
 const entries = await readdir(gamesDir, { withFileTypes: true });
+if (!entries.some(entry => entry.isFile() && entry.name === 'install.js') ||
+    !/\bexport\s+(?:async\s+)?function\s+showInstallGuide\b/.test(await readFile(path.join(gamesDir, 'install.js'), 'utf8'))) {
+  problems.push('games/install.js must export the shared showInstallGuide function.');
+}
 for (const entry of entries) {
   if (!entry.isDirectory() || entry.name.startsWith('.')) continue;
   const slug = entry.name;
   const dir = path.join(gamesDir, slug);
-  let html;
-  try { html = await readFile(path.join(dir, 'index.html'), 'utf8'); }
-  catch (error) {
-    if (error.code === 'ENOENT') continue;
-    throw error;
+  const files = await readdir(dir, { withFileTypes: true });
+  // A missing entry point must not silently drop an existing game from the gallery.
+  if (!files.some(file => /^(index\.html|meta\.json|game\.webmanifest|sw\.js)$/i.test(file.name))) continue;
+  const names = new Set(files.filter(file => file.isFile()).map(file => file.name));
+  const report = message => problems.push('games/' + slug + '/' + message);
+  const html = names.has('index.html')
+    ? (await readFile(path.join(dir, 'index.html'), 'utf8')).replace(/<!--[\s\S]*?-->/g, '')
+    : '';
+  const title = decodeTitle(html.match(/<title\b[^>]*>([\s\S]*?)<\/title\s*>/i)?.[1] ?? '');
+  if (!title) report('index.html must exist and contain a non-empty <title>.');
+
+  let meta;
+  if (!names.has('meta.json')) report('meta.json is required with the "PWA" tag.');
+  else {
+    const text = await readFile(path.join(dir, 'meta.json'), 'utf8');
+    try { meta = readMeta(text, slug); }
+    catch (error) { problems.push(error.message); }
+    if (meta && !meta.tags.includes('PWA')) report('meta.json needs the exact "PWA" tag for the gallery Install button.');
   }
-
-  // Read the title from the HTML document; use the directory name if missing.
-  const title = decodeTitle(html.replace(/<!--[\s\S]*?-->/g, '')
-    .match(/<title\b[^>]*>([\s\S]*?)<\/title\s*>/i)?.[1] ?? '') || fallbackTitle(slug);
-
-  let metaText;
-  try { metaText = await readFile(path.join(dir, 'meta.json'), 'utf8'); }
-  catch (error) { if (error.code !== 'ENOENT') throw error; }
-  const meta = metaText === undefined
-    ? { description: '', date: null, tags: [] }
-    : readMeta(metaText, slug);
+  await validateGame({ dir, slug, html, names, report, cachePrefixes });
 
   games.push({
     slug,
@@ -81,6 +87,10 @@ for (const entry of entries) {
     url: `./${encodeURIComponent(slug)}/`,
     ...meta
   });
+}
+
+if (problems.length) {
+  throw new Error('Game validation failed:\n  - ' + problems.join('\n  - '));
 }
 
 // Sort dated entries newest first, then by title and slug.
