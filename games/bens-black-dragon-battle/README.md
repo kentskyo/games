@@ -2,7 +2,7 @@
 
 [Play now](https://kentskyo.com/games/bens-black-dragon-battle/) · [Install as a PWA](../../README.md#install-games-as-pwas) · [All games](https://kentskyo.com/games/)
 
-Turn your device sideways or use a wide browser window. In the campaign, fight through six clearings and defeat the Black Dragon in its lair. To play **as** the dragon, choose **Boss Duel**.
+Play in portrait or landscape. Landscape gives two players more room to share the controls. In the campaign, fight through six clearings and defeat the Black Dragon in its lair. To play **as** the dragon, choose **Boss Duel**.
 
 ## Choose a mode
 
@@ -12,7 +12,7 @@ Turn your device sideways or use a wide browser window. In the campaign, fight t
 
 ## Controls
 
-On a touch screen, drag the stick to move, hold the first attack and tap other powers when ready. In solo play the stick is on the left and the attacks are on the right. With two players, each uses their own side.
+On a touch screen, drag the stick to move, hold the first attack and tap other powers when ready. In solo play the stick is on the left and the attacks are on the right. With two players, each uses their own side. Tap **Ⅱ** at the top of the screen to pause, then **Resume** to return to the fight.
 
 | Action | Solo or left player | Right player |
 |---|---|---|
@@ -43,4 +43,8 @@ Each clearing has two waves and a boss. Look for sparkling leaves and bring both
 
 Solo and co-op have separate local saves. Choose the same mode and **Continue** to resume. Leaving mid-fight restarts that clearing. Starting a new adventure replaces the save for that mode. Boss Duel leaves both campaigns alone.
 
-For offline play, open the game from its icon while online and wait for **Game cached for offline play**. Close it and try reopening it without a connection. Keep using the same device and app for saved progress. Clearing site data can erase your saves.
+1. While online, select **Install** next to Ben's Black Dragon Battle in the [gallery](https://kentskyo.com/games/) and follow the [steps for your device](../../README.md#install-games-as-pwas).
+2. Launch the game from its new icon. Wait for **Game cached for offline play** on the title screen. If you see **Online play only**, check your connection and site storage permissions, then reopen the app while online.
+3. Close the app, disconnect and reopen it from the icon. Choose **Single Player** or **Two Players**, then **Continue** if you have a save or **Start adventure** for a first game. Try moving and attacking in the clearing.
+
+Open the app online again to get updates. Keep using the same device and app for saved progress. Clearing site data can erase your saves and downloaded game files.

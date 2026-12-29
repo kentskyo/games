@@ -27,9 +27,9 @@ Each game is a progressive web app (PWA) with its own icon and offline files. In
 
 ### Check offline play before a trip
 
-1. Launch each game from its new icon **while still online**. Wait for **Game cached for offline play** below the word form in Bunny Balloons or on the title screen in Ben's game. Turn the device sideways for Ben's game.
-2. Close the game, disconnect from the network and reopen it from the icon. Try a round of Bunny Balloons or start **Single Player** in Ben's game.
-3. If the game says **Online play only** or fails to reopen, reconnect and open the direct game link in a regular browser window. Check that the browser allows site storage, then retry from the icon. Open the app online again to pick up future updates.
+1. Launch each game from its own icon **while still online**. Wait for **Game cached for offline play** below the word and clue fields in Bunny Balloons or on the title screen in Ben's game.
+2. Close the game, disconnect from Wi-Fi and mobile data, then reopen it from the icon. Both games support portrait and landscape. Try [a round of Bunny Balloons](games/balloons/README.md#install-and-play-offline) or [a solo or shared adventure in Ben's game](games/bens-black-dragon-battle/README.md#saves-and-offline-play).
+3. If you see **Online play only** or the game fails to reopen, reconnect and check that the browser allows site storage. Launch the app from its icon again and wait for the cache confirmation before retrying offline. Open it online again to pick up future updates.
 
 Bunny Balloons resets the match when the page reloads. Ben's game saves campaign progress on the device. Start your adventure in the app you plan to keep using because [Safari web apps on Mac](https://support.apple.com/en-us/104996) store data separately from Safari tabs. Clearing site data can erase both progress and downloaded files.
 
@@ -229,11 +229,24 @@ npm.cmd test
 
 Each offline test starts with a clean browser profile. It opens the game online, waits for cache readiness and verifies the service worker's scope and script. It then closes the game, stops the local server and disconnects the browser. A fresh tab must load both `index.html` and the game directory URL through the game's service worker before gameplay begins. Mobile tests use browser emulation. Check physical devices for Home Screen installation, on-screen keyboards and safe areas.
 
-Run all mobile tests with `npm run test:e2e -- tests/mobile.spec.mjs`. Run only offline mobile tests with `npm run test:e2e -- --grep "offline touch"`. To isolate one device and orientation, add `--project="iPhone 14 landscape"` to either command.
+Local tests simulate browser consent so they leave no desktop shortcuts. The GitHub runner also performs a real Chromium installation and launches the installed app offline in standalone mode. The Playwright step must pass before the workflow uploads the site.
 
-Local tests simulate browser consent so they leave no desktop shortcuts. The GitHub runner also performs a real Chromium installation and launches the installed app offline in standalone mode. The Playwright step must pass before the workflow uploads the site. On failure, download **playwright-failures** from the Actions run within seven days. Open a trace with `npx playwright show-trace path/to/trace.zip`.
+For every new game, add an async function keyed by its exact slug to both [tests/gameplay.mjs](tests/gameplay.mjs) for desktop offline play and [tests/touch.mjs](tests/touch.mjs) for online and offline mobile play. Each receives a Playwright page. Use the game's controls and assert a meaningful outcome. In the mobile scenario, check the control layout and use touch input such as `locator.tap()`. The suite reads every entry in `_site/games.json` and fails if either scenario is missing. Update both scenarios whenever you change the controls or rules.
 
-For every new game, add an async function keyed by its exact slug to both [tests/gameplay.mjs](tests/gameplay.mjs) for offline play and [tests/touch.mjs](tests/touch.mjs) for mobile play. Each receives a Playwright page. Use the game's controls and assert a meaningful outcome. In the mobile scenario, check the control layout and use touch input such as `locator.tap()`. The suite reads every entry in `_site/games.json` and fails if either scenario is missing. Update both scenarios whenever you change the controls or rules.
+### Rerun a failing browser test
+
+From PowerShell, run `npm.cmd run build` after editing a game or the gallery. The commands below use the existing `_site/` build.
+
+| Coverage | Command |
+|---|---|
+| Desktop installation and offline gameplay | `npm.cmd run test:e2e -- --project=desktop` |
+| All mobile tests | `npm.cmd run test:e2e -- tests/mobile.spec.mjs` |
+| Offline touch gameplay on every mobile profile | `npm.cmd run test:e2e -- --grep "offline touch"` |
+| One game, device and orientation | `npm.cmd run test:e2e -- --project="iPhone 14 landscape" --grep "balloons .*offline touch"` |
+
+Use the slug from `games.json` and the project name from the test report. Run `npm.cmd run test:e2e -- --list` to see every combination.
+
+For a local failure, look under `test-results/`. For a GitHub Actions failure, download and extract **playwright-failures** from the run within seven days. Open a trace with `npx.cmd playwright show-trace path/to/trace.zip`.
 
 ## 6. Publish a game created in chat
 
@@ -247,7 +260,7 @@ There are two convenient approaches. Use the same dedicated repository and Pages
 
 Example prompt:
 
-> Create a two-player browser game called Memory Match with colorful graphics and responsive controls. Use the existing Games repository at D:\workspace\games. Save it in games/memory-match/ as an offline PWA with gallery installation and a README.md player guide. Run the site build, test the game and gallery, then commit and push to main. Return the live URL https://kentskyo.com/games/memory-match/ and report whether deployment succeeded.
+> Create a two-player browser game called Memory Match with colorful graphics and responsive controls. Use the existing Games repository at D:\workspace\games. Save it in games/memory-match/ as an offline PWA with gallery installation and a README.md player guide. Add desktop and mobile Playwright scenarios that verify gameplay offline. Run npm test, then commit and push to main. Return the live URL https://kentskyo.com/games/memory-match/ and report whether deployment succeeded.
 
 You can use an existing game as the starting point for revisions. Mention its slug and ask Codex to update the existing folder so it keeps its public URL.
 
@@ -313,7 +326,7 @@ For a standalone HTML game named, for example, **Memory Match**:
 2. Copy the game's HTML into that folder and name it `index.html`.
 3. Ensure the HTML includes a descriptive title such as `<title>Memory Match</title>`.
 4. Add the [PWA files and player guide](#pwa-checklist), including the metadata described in section 9. The gameplay code can stay in the HTML file.
-5. Build locally, test, commit, and push as described in section 11.
+5. Add [desktop and touch scenarios](#automated-browser-tests) under the slug `memory-match`. Run `npm.cmd test`, then follow section 11 to commit and publish.
 
 The gallery will automatically include the game, and the deployed URL will be:
 
@@ -381,7 +394,7 @@ Create `meta.json` inside each game folder. Include the exact tag `PWA` to enabl
 {
   "description": "Match pairs of cards before the timer runs out.",
   "date": "2026-12-21",
-  "tags": ["PWA", "Puzzle", "Memory", "Single player"]
+  "tags": ["PWA", "Puzzle", "Memory", "Two players"]
 }
 ```
 
@@ -447,8 +460,8 @@ Keep each manifest and service worker inside its game folder. Use `./` for `star
 The gallery shows **Install** for games tagged `PWA` in `meta.json`. Before adding that tag, provide `game.webmanifest` and `icon-192.png` in the game folder and support the `#install` link as in [Bunny Balloons](games/balloons/index.html). The [Web Install API](https://developer.mozilla.org/en-US/docs/Web/API/Navigator/install) targets that game's manifest directly where available. The fallback opens the game with [shared instructions](games/install.js) and offers a native button if the browser supplies a [beforeinstallprompt event](https://developer.mozilla.org/en-US/docs/Web/API/Window/beforeinstallprompt_event).
 
 1. When changing game code or assets, update the file list as needed and bump the cache version in the affected worker ([Bunny Balloons](games/balloons/sw.js) or [Ben's Black Dragon Battle](games/bens-black-dragon-battle/sw.js)). Documentation-only edits need no cache change.
-2. Rebuild and preview on localhost. Open both games online and wait for each cache confirmation. Stop the local server and reopen each direct URL. Test the Bunny Balloons victory cheer and a solo adventure in Ben's game.
-3. Reconnect and reopen the updated game. Its worker downloads a fresh set of files during installation. Skipping the version change can leave offline players on an older release.
+2. Update the player guide and both [gameplay scenarios](#automated-browser-tests) when controls, assets or rules change. Run `npm.cmd test` to rebuild and verify every game. For a manual check, open the updated game on localhost, wait for the cache confirmation, close the tab, stop the server and reopen the game's direct URL.
+3. Restart the local server and reopen the updated game online. Check that a player with the previous version receives the changes. Playwright starts with clean profiles, so an upgrade from an existing cache needs a separate check.
 
 ### Commit and publish
 
@@ -478,13 +491,16 @@ If you edit the gallery's design, make the changes in the repository root `index
 | Public gallery returns 404 | Correct live URL, public repository visibility, Pages source set to GitHub Actions, successful deployment |
 | Extra `games/games/` in URL | Use the included staging workflow. Public game folders are copied to the site root rather than nested within another games folder. |
 | New game does not appear | Check that it is inside `games/SLUG/` with an exact lowercase `index.html`, then check the workflow run. |
-| Build fails | Open Actions, select the latest run, inspect the build logs and correct reported HTML/metadata or file errors. |
+| Static build fails | Check the reported slug against the [PWA checklist](#pwa-checklist). Fix the source files and rebuild before testing. |
+| Playwright reports a missing scenario | Match the slug in `_site/games.json` to the keys in both `tests/gameplay.mjs` and `tests/touch.mjs`. |
+| Online play passes but offline launch fails | Check the worker scope, cache version and fallback for both the directory URL and `index.html`. Inspect the failed step in the trace and [rerun the affected profile](#rerun-a-failing-browser-test). |
+| Offline launch works but a control or asset fails | Check the trace for a covered touch target or missing asset. Verify the exact filename and cache entry, including how the worker handles queries and audio range requests. |
 | Images, audio, CSS or JavaScript are missing | Verify relative paths, exact filename capitalization, and that all required files were committed. |
 | Gallery is empty when opened from disk | Run the local HTTP server from section 5. |
 | Changes are not published | Verify changes were committed and pushed to `main`, and inspect the latest Actions deployment. Refresh or try a private window after deployment. |
-| Git reports origin already exists | Inspect `git remote -v`; change the remote URL only if it points to the wrong repository. |
+| Git reports origin already exists | Inspect `git remote -v` and change the remote URL only if it points to the wrong repository. |
 | First push was before Pages was enabled | Set the Pages source to GitHub Actions and manually run the supplied workflow on `main`. |
-| No Git commit author configured | Configure your own Git author name and email; use a GitHub noreply address if desired. |
+| No Git commit author configured | Configure your own Git author name and email. Use a GitHub noreply address if desired. |
 
 ## 13. Privacy and public hosting
 
@@ -494,7 +510,9 @@ The repository is public, including its source history. Treat anything committed
 
 ## 14. Verification and official documentation
 
-The prepared project has been tested for automatic game discovery, metadata validation, gallery search, desktop and mobile layout, correctly shortened repository-relative URLs, multi-file asset staging, and Bunny Balloons gameplay. The GitHub Pages deployment succeeded on December 21, 2026. The live gallery and Bunny Balloons were opened successfully in Chrome, including navigation from the gallery and direct access through the GitHub Pages alias. Both resolved to the existing custom domain.
+Check the [latest Pages workflow](https://github.com/kentskyo/games/actions/workflows/pages.yml) for the commit you pushed. A successful **build** confirms that validation and Playwright passed before the site was uploaded. A successful **deploy** confirms publication. Open the [gallery](https://kentskyo.com/games/) and check the updated game's direct link.
+
+The [first deployment with offline mobile coverage](https://github.com/kentskyo/games/actions/runs/52614011742) passed five validator tests and 26 Playwright tests for Bunny Balloons and Ben's Black Dragon Battle. Each game contributed one desktop test and 12 mobile tests covering three emulated devices in portrait and landscape, both online and offline.
 
 Additional GitHub documentation:
 
