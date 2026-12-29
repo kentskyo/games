@@ -82,8 +82,8 @@ for (const game of games) {
     });
 
     const browser = await context.browser().newBrowserCDPSession();
+    const cdp = await context.newCDPSession(page);
     await test.step('Verify manifest, installability and service worker scope', async () => {
-      const cdp = await context.newCDPSession(page);
       await expect(page.getByText('Game cached for offline play', { exact: true })).toBeVisible();
       const registration = await page.evaluate(async () => {
         const worker = await navigator.serviceWorker.ready;
@@ -98,7 +98,8 @@ for (const game of games) {
 
     if (installOnRunner) {
       await test.step('Install the PWA in the disposable runner profile', async () => {
-        await browser.send('PWA.install', { manifestId: url, installUrlOrBundleUrl: url });
+        // Install from the actual page the gallery opened, using its linked manifest.
+        await cdp.send('PWA.install', { manifestId: url });
         await browser.send('PWA.getOsAppState', { manifestId: url });
       });
     }
