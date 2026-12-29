@@ -100,7 +100,7 @@
       const content = element('div', 'card-content');
       const heading = element('div', 'card-heading');
       heading.append(element('h2', '', game.title));
-      const symbol = element('span', 'symbol', game.slug === 'balloons' ? '🐰' : '✦');
+      const symbol = element('span', 'symbol', game.slug === 'balloons' ? '🐰' : game.slug === 'bens-black-dragon-battle' ? '🐉' : '✦');
       symbol.setAttribute('aria-hidden', 'true');
       heading.append(symbol);
       content.append(heading);
@@ -148,7 +148,9 @@
       if (location.protocol === 'file:') status.textContent = 'For local preview, serve this folder over HTTP as described in README.md.';
       const link = element('a', 'play', 'Play Bunny Balloons →');
       link.href = './balloons/index.html';
-      gallery.replaceChildren(link);
+      const battle = element('a', 'play', "Play Ben's Black Dragon Battle →");
+      battle.href = './bens-black-dragon-battle/';
+      gallery.replaceChildren(battle, link);
       console.error(error);
     }
   </script>

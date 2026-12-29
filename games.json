@@ -1,5 +1,21 @@
 [
   {
+    "slug": "bens-black-dragon-battle",
+    "title": "Ben's Black Dragon Battle",
+    "url": "./bens-black-dragon-battle/",
+    "description": "Pounce as Leo the lion, smash through enemies as Thorn the bear, or stun them with Bite the wolf’s howl. Explore six enchanted woodland levels solo or with a friend, or take control of the Black Dragon in Boss Duel.",
+    "date": "2026-12-29",
+    "tags": [
+      "Adventure",
+      "Single player",
+      "Two player",
+      "Co-op",
+      "Boss Duel",
+      "Touch",
+      "PWA"
+    ]
+  },
+  {
     "slug": "balloons",
     "title": "Bunny Balloons",
     "url": "./balloons/",

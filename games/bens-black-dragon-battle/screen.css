@@ -1,0 +1,55 @@
+body{background:#061829}
+main{inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);width:auto;height:auto}
+#rotate{display:none!important}
+#offline{font-size:clamp(11px,1.5vmin,16px);margin-top:1vh;color:#c6eae0}
+.home h1{font-size:min(6vw,8vh);line-height:.97}
+.home h1 small{font-size:.47em;letter-spacing:.08em;margin:.29em 0}
+.panel{max-height:96%;overflow:auto;overscroll-behavior:contain;padding:2.5vmin 3.4vmin}
+.panel,.panel *{touch-action:pan-y}
+.panel h2{font-size:clamp(22px,4.5vmin,46px);margin:1vmin}
+.panel button{padding:1.4vmin 1.8vmin;min-height:36px}
+.roster{display:flex;gap:2vw;justify-content:center;margin-top:1.2vmin}
+.roster>div{display:grid;gap:.6vmin;flex:1;min-width:23vw}
+.roster button{margin:0}.roster strong,.hint{font-size:clamp(12px,1.65vmin,18px)}
+.hint{margin:1.5vmin 0;color:#b6e4e6}
+.roster+div+label{margin-top:1vh}
+.heal{position:absolute;pointer-events:auto;bottom:27vmin;background:#0c4139ed;border:2px solid #86ffd0;border-radius:50%;width:11vmin;height:11vmin;font-size:1.8vmin;margin:0;padding:0;color:#baffdf}
+.heal0{left:30vmin}.heal1{right:30vmin}
+.single .heal{left:auto;right:22vmin;bottom:26vmin;width:14vmin;height:14vmin;font-size:2vmin}
+@media (max-aspect-ratio: 6/5){
+ #pad:not(.single) .heal{bottom:30vmin}
+}
+@media (orientation:portrait){
+ main{background-size:auto 65%;background-position:center top;background-color:#061829}
+ #menu.home{padding-top:22svh;background:linear-gradient(transparent 5%,#06182988 37%,#061829 65%)}
+ .home h1{font-size:11vw}
+ .home .gold{min-width:56vw}
+ .panel{max-width:96vw;width:94vw;padding:3.5vw}
+ .panel .gold{font-size:5vw;margin:2vw auto}
+ .panel .duel{width:auto}
+ .roster button,.panel button{min-height:44px}
+ .panel label,.duel .side,.duel .note{font-size:3vw}
+ .duel .bosses{display:block}
+ .duel .pick{margin:.3vh auto}
+ .roster strong{font-size:2.8vw}
+ canvas{top:5%;height:min(92vw,62%);bottom:auto}
+ main:has(canvas:not([hidden])){background:#061829}
+ #pause{width:12vw;left:44%;height:5%;top:0;font-size:4vw}
+ #pad:not(.single) .key:not(.stick),#pad:not(.single) .heal{width:14vw;height:14vw;font-size:2.55vw}
+ #pad:not(.single) .stick{bottom:5vw!important;width:23vw;height:23vw}
+ #pad:not(.single) .key:nth-child(4n-1){bottom:4vw!important}
+ #pad:not(.single) .key:nth-child(4n){bottom:20vw!important}
+ #pad:not(.single) .key:nth-child(4n+1){bottom:30vw!important}
+ #pad:not(.single) .key:nth-child(5){left:14vw!important}
+ #pad:not(.single) .key:nth-child(9){right:14vw!important}
+ #pad:not(.single) .heal{bottom:36vw}
+ #pad.single .key:not(.stick),.single .heal{font-size:2.6vw}
+ #pad{transform:translateY(-1vh)}
+ #pause{transform:translateY(1vh)}
+}
+@media(max-height:530px) and (orientation:landscape){
+ .panel,.panel button{font-size:13px}.panel{max-width:94vw}
+ .panel .gold{font-size:16px}.home .gold{font-size:4vh}.home label{font-size:2.4vh}
+ .key,.heal{font-size:2.4vmin}
+ .panel label{font-size:11px}
+}

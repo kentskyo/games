@@ -1,0 +1,108 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Ben's Black Dragon Battle</title><meta name="description" content="Pounce as Leo the lion, smash through enemies as Thorn the bear, or stun them with Bite the wolf’s howl. Explore six enchanted woodland levels solo or with a friend, or take control of the Black Dragon in Boss Duel."><meta name="theme-color" content="#071c2a"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="manifest" href="./game.webmanifest"><link rel="apple-touch-icon" href="apple.png"><link rel="icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#031222;color:ivory;font:600 clamp(13px,1.7vmin,22px) system-ui;text-align:center;overflow:hidden}
+main,canvas,#menu,#pad,#rotate{position:absolute;inset:0;width:100%;height:100%}
+main{background:url(title.jpg) center/100% 100% no-repeat}
+#menu,#rotate{display:flex;align-items:center;justify-content:center;flex-direction:column}
+#menu.home{justify-content:flex-start;padding-top:25vh;text-shadow:0 3px 5px #000}
+h1,h2{font-family:Georgia,serif;color:#ffda88;margin:0;line-height:1.03;text-shadow:0 3px 0 #5b2f20,0 6px 10px #001024}
+h1{font-size:min(5.05vw,8.3vh);letter-spacing:-.04em;text-transform:uppercase}
+h1 small{display:block;color:ivory;font-size:.36em;letter-spacing:.28em;margin:.4em 0}
+h2{font-size:5vh;margin:1.5vh}
+label{display:block;font-size:1.7vh;letter-spacing:.23em;color:#ffdf99;margin:3vh 0 1vh}
+button,.key{font:inherit;color:white;background:#081e30ed;border:1px solid #91bbbe;border-radius:12px;padding:1.4vh 1.6vw;margin:.45vh;cursor:pointer;box-shadow:0 3px 6px #0007}
+button:active,.held{filter:brightness(1.6);transform:scale(.96)}
+.gold,.chosen{color:#28180c;background:linear-gradient(#ffe49a,#e69a40);border:2px solid #fff1b1}
+.gold{display:block;font:bold 3vh Georgia;margin:1.6vh auto .6vh;min-width:26vw;border-radius:30px}
+.link{border:none;box-shadow:none;background:#051725ac;padding:1vh 2vw}
+.panel{background:#071c2af7;border:2px solid #bc9856;padding:3vh 4vw;border-radius:22px;max-width:78vw;line-height:1.55;box-shadow:0 0 0 100vw #021224aa}
+b{color:#ffda87}.row{display:flex;justify-content:center;gap:2vw}.shop{background:#102e3c;padding:1.4vh;border-radius:16px;min-width:26vw}
+.shop button{display:block;width:97%}button:disabled{opacity:.55}
+#pad{pointer-events:none}.key,#pause{pointer-events:auto;position:absolute;display:grid;place-items:center;margin:0}
+.key{border-radius:50%;width:11vmin;height:11vmin;padding:0;background:#0a2034c9;border:2px solid var(--c);color:white;font-size:1.8vmin}
+.stick{width:20vmin;height:20vmin;background:#04172780}.knob{width:9vmin;height:9vmin;border-radius:50%;background:var(--c);box-shadow:inset 0 0 15px #fff9,0 3px 10px #001}
+#pause{left:47.7%;width:4.6%;height:6%;top:1%;padding:0;font-size:3vh}
+[hidden],#rotate{display:none!important}
+@media(orientation:portrait){#rotate{display:flex!important;background:#082036;z-index:5;font-size:5vw}}
+
+.versus{color:#ffdc90;border-color:#efb862;background:#2a1b31}
+.duel{width:min(72vw,890px)}.duel .row>div{flex:1;min-width:0}.duel h2{margin:0 0 2vh}
+.duel button{padding:1.3vh 1vw}.duel .pick{width:96%;margin:.45vh 0}
+.duel .bosses{display:grid;grid-template-columns:1fr 1fr}
+.duel .gold{padding-inline:3vw}.duel .hero{color:#8be9ff}.duel p{margin:1vh auto}
+.duel .side{letter-spacing:.14em;font-size:1.8vh}
+.duel .note{font-size:clamp(12px,1.9vh,22px);color:#dfecf0}
+.duel .versus{margin-top:2vh}
+.key.wait{background:#05121dd9;color:#cdd4dc;border-style:dashed}
+#pad.single .stick{left:5vmin!important;right:auto!important}
+#pad.single .key:not(.stick){left:auto!important;right:7vmin!important;bottom:4vmin!important;width:14vmin;height:14vmin;font-size:2.2vmin}
+#pad.single .key:nth-child(4n){right:22vmin!important;bottom:10vmin!important}
+#pad.single .key:nth-child(4n+1){right:6vmin!important;bottom:20vmin!important}
+#menu.home .gold{margin:1vh auto}
+</style><link rel="stylesheet" href="screen.css">
+<main><canvas hidden></canvas><div id=pad hidden><button id=pause onclick="pause()">Ⅱ</button></div><div id=menu></div></main><div id=rotate>↻ Turn your tablet sideways to play</div>
+<script>
+const $=s=>document.querySelector(s),menu=$('#menu'),pad=$('#pad'),cv=$('canvas'),c=cv.getContext('2d'),W=1100,H=700,names=['Thorn','Bite'],colors=['#ffae58','#72ebff'],gear=['Leather','Silver','Sapphire','Amethyst','Sun gold','Dragon scale'],metals=['#a55d31','#cbdfeb','#278eff','#ce76ff','#ffc934','#fc4930'],modes=['Easy','Normal','Hard'],levels=[
+['Whispering Woods','Boar Goblin','King Boar'],['Mushroom Hollow','Spider Mushroom','Spider Queen'],['Haunted Forest','Tree Shadow','Ancient Tree'],['Forgotten Ruins','Skeleton Goblin','Skeleton King'],['Storm Mountain','Shadow Spider','Thunder Giant'],["Dragon’s Lair",'Goblin Skeleton','Black Dragon']]
+cv.width=W*2;cv.height=H*2;c.scale(2,2)
+const beasts=['Thorn','Bite','Leo'],animals=['Bear','Wolf','Lion'],moves=[['Claw','Smash'],['Bite','Howl'],['Smack','Pounce']]
+let team=[0,1]
+function syncTeam(){team.forEach((v,i)=>names[i]=beasts[v]+(team[0]===team[1]?" "+(i+1):""))}
+function choosePet(i,v,restart){team[i]=v;syncTeam();setupCampaign(restart)}
+let solo=false,lead=0,saveKey='thornAndBite1',slots=[null,null],duel=null;let state='home',s,diff=1,P=[],E=[],loot=[],fx=[],haz=[],t=0,wave=0,delay=0,msg='',until=0,charge=100,secret=false,canSave=true,keys={},touch={},audio
+function loadSlot(single){
+ solo=single;saveKey=single?'thornAndBiteSolo1':'thornAndBite1'
+ try{s=JSON.parse(localStorage.getItem(saveKey))}catch{s=slots[+single];canSave=false}
+ team=s?.team?.slice()||[0,1];syncTeam();diff=s?.d??1;lead=single?(s?.lead??0):0
+}
+function save(){s.team=team.slice();slots[+solo]=s;try{localStorage.setItem(saveKey,JSON.stringify(s))}catch{canSave=false}}
+let muted=false
+try{muted=localStorage.getItem('benMute')==='1'}catch{}
+function soundButton(){return btn(muted?'Sound off':'Sound on','toggleSound(this)','link')}
+function toggleSound(el){muted=!muted;try{localStorage.setItem('benMute',muted?'1':'0')}catch{}el.textContent=muted?'Sound off':'Sound on';if(muted)audio?.suspend();else{audio?.resume();tone(720)}}
+function tone(f,d=.13){if(!audio||muted)return;let o=audio.createOscillator(),g=audio.createGain();o.frequency.value=f;o.frequency.exponentialRampToValueAtTime(f*.5,audio.currentTime+d);g.gain.value=.08;g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+d);o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+d)}
+document.addEventListener('pointerdown',()=>{if(!audio&&window.AudioContext)audio=new AudioContext();if(!muted)audio?.resume()})
+function btn(a,b,k=''){return '<button class="'+k+'" onclick="'+b+'">'+a+'</button>'}
+function show(x,home=false){reset();pad.hidden=true;menu.hidden=false;menu.className=home?'home':'';menu.innerHTML=home?x:'<div class=panel>'+x+'</div>'}
+function showTitle(){
+ duel=null;loadSlot(false);setPads();state='home';cv.hidden=true
+ show('<h1>Ben’s<small>— BLACK DRAGON —</small>Battle</h1><label>CHOOSE YOUR ADVENTURE</label>'+btn('Single Player','campaign(true)','gold')+btn('Two Players','campaign(false)','gold')+btn('Boss Duel','pickDuel()','versus')+btn('How to play','help()','link')+soundButton()+'<div id=offline></div>',true);offlineLabel()
+}
+function campaign(single){loadSlot(single);setupCampaign()}
+function setupCampaign(restart=false){
+ state='setup'
+ const resume=s&&!restart
+ const order=solo?[lead,1-lead]:[0,1]
+ let pick='<div class=roster>'+order.map((i,k)=>'<div><b style="color:'+colors[i]+'">'+(solo?(k?'Companion':'Your hero'):(i?'Right player':'Left player'))+'</b>'+animals.map((animal,v)=>btn(['🐻','🐺','🦁'][v]+' '+beasts[v]+' · '+animal,'choosePet('+i+','+v+','+restart+')',team[i]==v?'chosen':'')).join('')+'<strong>'+moves[team[i]].join(' · ')+(team[i]==2?' · Heal':'')+'</strong></div>').join('')+'</div><div class=hint>'+(team.includes(2)?'Aim Pounce with the stick. Land on enemies for extra damage.':solo?'Move on the left. Attack on the right.':'Each player controls one side of the screen.')+'</div>'
+ show('<h2>'+(solo?'Single Player':'Two Players')+'</h2>'+pick+(resume?
+ '<p>'+modes[s.d]+' · '+(s.l==6?'Adventure complete':s.v?'Moonwood Village':levels[s.l][0])+'</p>'+btn(s.l==6?'View victory':'Continue','continueCampaign()','gold')+btn('New adventure','choose()'):
+ (restart?'<p>Starting over replaces this mode’s saved adventure.</p>':'')+choices(restart))+btn('Back',restart?'setupCampaign()':'showTitle()','link'))
+}
+function choices(restart){return '<label>CHOOSE DIFFICULTY</label><div>'+modes.map((m,i)=>btn(m,'diff='+i+';setupCampaign('+restart+')',diff==i?'chosen':'')).join('')+'</div>'+btn('Start adventure','fresh()','gold')}
+function choose(){setupCampaign(true)}
+function continueCampaign(){if(solo){s.lead=lead;save()}resumeSave()}
+function fresh(){s={lead,l:0,d:diff,a:[0,0],m:[0,0],gold:0,gems:0,v:false};save();start()}
+function resumeSave(){s.l==6?victory():s.v?village():start()}
+function help(){show('<h2>How to play</h2><p>Drag the stick to move. Hold your basic attack near enemies.<br>In solo play, move on the left and attack on the right.</p><p><b>Bear</b> · Claw attacks nearby foes. Smash knocks them back. Honey refills energy.<br><b>Wolf</b> · Bite attacks nearby foes. Howl stuns them. Meat refills energy.<br><b>Lion</b> · Smack up close or aim Pounce with the stick.<br>Land directly on a foe for bonus damage. Eat meat for energy.<br>Heal restores you and nearby allies every 12 seconds.</p><p>Stay close to heal or revive your teammate. When Spirit is full,<br>tap ★ together within two seconds. In solo play, tap once.</p><p>Both stand on the sparkling chest to enter the secret grove.<br>Spend coins and gems on upgrades in the village.</p>'+btn('Back',state=='pause'?'pause()':state=='village'?'village()':'showTitle()','gold'))}
+function reset(){keys={};touch={};document.querySelectorAll('.held').forEach(e=>e.classList.remove('held'));document.querySelectorAll('.knob').forEach(e=>e.style.transform='')}
+function play(){if(!duel)setPads();state='play';menu.hidden=true;pad.hidden=cv.hidden=false}
+function pause(){if(duel)return duelPause();state='pause';show('<h2>Trail paused</h2>'+levels[s.l][0]+' · '+modes[s.d]+'<p>Leaving will restart this clearing.</p>'+btn('Resume','play()','gold')+soundButton()+(solo?btn('Play as '+names[1-lead],'swapLead()'):'')+btn('How to play','help()')+btn('Title screen','showTitle()'))}
+function village(){state='village';show('<h2>Moonwood Village</h2>🦊 Fox bought your trophies · <b>'+s.gold+' coins &nbsp; ◆ '+s.gems+' gems</b><p>🦡 Badger forges armor for health and damage. 🦉 Owl teaches magic.</p><div class=row>'+names.map((n,i)=>'<div class=shop><b>'+n+' · '+gear[s.a[i]]+'</b><br>'+moves[team[i]][1]+' rank '+(s.m[i]+1)+['a','m'].map(k=>{let j=s[k][i],a=k=='a',cost=a?15+j*5:2+j;return '<button '+(j>=5||s[a?'gold':'gems']<cost?'disabled':'')+' onclick="buy('+i+',\''+k+'\')">'+(j==5?'Max rank':(a?gear[j+1]+' · '+cost+' coins':'Power up · '+cost+' gems'))+'</button>'}).join('')+'</div>').join('')+'</div><p>Rested and healed · '+(canSave?'Progress saved':'Saving unavailable')+'</p>'+btn('Enter '+levels[s.l][0],'depart()','gold')+btn('How to play','help()')+btn('Title screen','showTitle()'))}
+function buy(i,k){let j=s[k][i],a=k=='a',cost=a?15+j*5:2+j,b=a?'gold':'gems';if(j<5&&s[b]>=cost){s[b]-=cost;s[k][i]++;save();tone(900);village()}}
+function depart(){s.v=false;save();start()}
+function victory(){state='won';show('<h2>Moonwood is free!</h2>'+names.join(' and ')+' defeated the Black Dragon together.<p>Six clearings conquered · '+modes[s.d]+' · '+s.gold+' coins · '+s.gems+' gems</p>'+btn('New adventure','choose()','gold')+btn('Title screen','showTitle()'))}
+for(let i=0;i<2;i++)['stick',i?'Bite':'Claw',i?'Howl':'Smash','★'].forEach((a,j)=>{
+let e=document.createElement('div');e.className='key '+(j?'':'stick');e.style.cssText='--c:'+colors[i]+';'+(i?'right':'left')+':'+[3,25,31,18][j]+'vmin;bottom:'+[3,2,14,19][j]+'vmin';e.innerHTML=j?a:'<div class=knob></div>';pad.append(e)
+function move(ev){if(touch[ev.pointerId]?.e!=e||j)return;let r=e.getBoundingClientRect(),x=ev.clientX-r.x-r.width/2,y=ev.clientY-r.y-r.height/2,n=Math.max(r.width*.28,Math.hypot(x,y));Object.assign(touch[ev.pointerId],{x:x/n,y:y/n});e.firstChild.style.transform='translate('+x/n*r.width*.25+'px,'+y/n*r.width*.25+'px)'}
+e.onpointerdown=ev=>{e.setPointerCapture(ev.pointerId);touch[ev.pointerId]={i,j,e};move(ev);if(j)e.classList.add('held');if(j)action(i,j)}
+e.onpointermove=move;e.onlostpointercapture=e.onpointercancel=e.onpointerup=ev=>{delete touch[ev.pointerId];e.classList.remove('held');if(!j)e.firstChild.style.transform=''}
+})
+for(let i=0;i<2;i++){
+ let e=document.createElement('button');e.className='heal heal'+i;e.hidden=true;e.onpointerdown=()=>action(i,4);pad.append(e)
+}
+function swapLead(){lead=1-lead;s.lead=lead;save();reset();play()}
+function controlKey(k){return solo&&lead?({w:'arrowup',s:'arrowdown',a:'arrowleft',d:'arrowright',f:'k',g:'l',r:'p',t:'o'}[k]||k):k}
+onkeydown=e=>{let k=controlKey(e.key.toLowerCase());keys[k]=1;if(state!='play'||e.repeat)return;if(k=='escape')pause();['fgrt','klpo'].forEach((a,i)=>{if((!solo||lead==i)&&a.includes(k))action(i,a.indexOf(k)+1)})};onkeyup=e=>delete keys[controlKey(e.key.toLowerCase())]
+onblur=()=>{if(state=='play')pause()};oncontextmenu=()=>false
+</script><script src="game.js"></script><script src="art.js"></script><script src="duel.js"></script><script src="battle.js"></script><script>showTitle()</script></html>
