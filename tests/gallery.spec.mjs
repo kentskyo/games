@@ -1,6 +1,7 @@
 import { expect } from '@playwright/test';
 import { test as base, games } from './site.mjs';
 import { gameplay } from './gameplay.mjs';
+import { verifyCacheReady, reopenOffline } from './offline.mjs';
 
 const installOnRunner = process.env.PWA_INSTALL === '1';
 
@@ -23,8 +24,6 @@ for (const game of games) {
     expect(Object.hasOwn(gameplay, game.slug), 'Add an offline scenario for ' + game.slug + ' in tests/gameplay.mjs').toBe(true);
     const url = new URL(game.url, site.url).href;
     const manifest = new URL('game.webmanifest', url).href;
-    // The closing guide also quotes this message until its asynchronous close event.
-    const ready = page.getByText('Game cached for offline play', { exact: true }).filter({ visible: true });
     const errors = [];
     context.on('weberror', error => errors.push(error.error().message));
 
@@ -63,12 +62,7 @@ for (const game of games) {
     const browser = await context.browser().newBrowserCDPSession();
     const cdp = await context.newCDPSession(page);
     await test.step('Verify manifest, installability and service worker scope', async () => {
-      await expect(ready).toBeVisible();
-      const registration = await page.evaluate(async () => {
-        const worker = await navigator.serviceWorker.ready;
-        return { scope: worker.scope, script: worker.active.scriptURL };
-      });
-      expect(registration).toEqual({ scope: url, script: url + 'sw.js' });
+      await verifyCacheReady(page, url);
       const app = await cdp.send('Page.getAppManifest');
       expect(app.url).toBe(manifest);
       expect(app.errors).toEqual([]);
@@ -85,27 +79,10 @@ for (const game of games) {
       });
     }
 
-    await test.step('Close the online game and disconnect the origin', async () => {
-      await page.goto('about:blank');
-      for (const other of context.pages()) if (other !== page) await other.close();
-      await site.stop();
-      await context.setOffline(true);
-    });
-
-    await test.step('Reopen both offline URLs through the service worker', async () => {
-      for (const target of [url + 'index.html', url]) {
-        const response = await page.goto(target);
-        expect(response.ok(), target).toBe(true);
-        expect(response.fromServiceWorker(), target).toBe(true);
-        await expect(page).toHaveTitle(game.title);
-        await expect(ready).toBeVisible();
-      }
-    });
-
-    let gamePage = page;
+    let gamePage = await reopenOffline(context, site, game);
     if (installOnRunner) {
       await test.step('Launch the installed app offline', async () => {
-        await page.goto('about:blank');
+        await gamePage.goto('about:blank');
         const [app] = await Promise.all([
           context.waitForEvent('page'),
           browser.send('PWA.launch', { manifestId: url }),

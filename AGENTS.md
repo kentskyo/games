@@ -14,7 +14,7 @@ Build every new game, including imports, as an independently installable progres
 - Create `meta.json` with the exact tag `PWA` in `tags`. This enables the gallery's **Install** button alongside **Open**. When the game opens with `#install`, import `../install.js` and call `showInstallGuide(document.title)` for browsers that need manual installation steps.
 - Write a player guide in `games/<slug>/README.md` covering the live link, player count, objective, controls, installation, offline play and save behavior. Link it from the root README's **Published games** table. Keep both guides current when revising the game.
 - Add an offline gameplay scenario keyed by the exact slug in `tests/gameplay.mjs`. Use player controls and assert an outcome such as a point scored or a wave completed. The Playwright suite discovers games from `_site/games.json` and fails if a scenario is missing.
-- Add a matching scenario in `tests/touch.mjs`. Check the layout of the game's main controls, use taps or gestures and verify a gameplay outcome. Playwright runs it on emulated iPhone, iPad and Android devices in portrait and landscape.
+- Add a matching scenario in `tests/touch.mjs`. Check the layout of the game's main controls, use taps or gestures and verify a gameplay outcome and key assets. Playwright runs the same scenario online and after a fresh offline launch on emulated iPhone, iPad and Android devices in portrait and landscape. Keep the scenario independent of the gallery and network.
 
 ## Build, verify and publish
 

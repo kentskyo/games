@@ -71,6 +71,13 @@ export const touch = {
     await page.locator('#keyN').tap();
     await expect(page.getByRole('heading', { name: 'Bunny saved!' })).toBeVisible();
     await expect(page.locator('.score strong')).toHaveText(['0', '1']);
+    // Check the victory sound through the media URL, including its version query.
+    // Mobile browsers can request only a range of bytes from a cached sound.
+    const audio = await page.evaluate(async () => {
+      const response = await fetch(sugoi.src, { headers: { Range: 'bytes=0-3' } });
+      return { status: response.status, header: await response.text() };
+    });
+    expect(audio).toEqual({ status: 206, header: 'RIFF' });
     await page.getByRole('button', { name: /Swap roles/ }).tap();
     await expect(page.getByText('Player 2 • Word setter')).toBeVisible();
     await expect(secret).toHaveValue('');
@@ -83,6 +90,7 @@ export const touch = {
     await page.getByRole('button', { name: 'Easy' }).tap();
     await page.getByRole('button', { name: 'Start adventure' }).tap();
     await expect(page.locator('canvas')).toBeInViewport({ ratio: 0.99 });
+    await expect.poll(() => page.evaluate(() => bg.naturalWidth)).toBeGreaterThan(0);
     await checkTargets(page.locator('#pause, #pad .key:visible'), 5);
     await moveStick(page, browserName);
     await page.getByText('Smash', { exact: true }).tap();

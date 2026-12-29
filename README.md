@@ -90,7 +90,8 @@ games/                          # repository root
 ├── tests/
 │   ├── gallery.spec.mjs        # Playwright installation and offline checks
 │   ├── gameplay.mjs            # offline player actions and outcomes by slug
-│   ├── mobile.spec.mjs         # mobile gallery and viewport checks
+│   ├── mobile.spec.mjs         # online and offline mobile checks
+│   ├── offline.mjs             # cache readiness, disconnection and relaunch
 │   ├── touch.mjs               # control layouts and touch gameplay by slug
 │   └── site.mjs                # staged gallery list and local test server
 ├── playwright.config.mjs
@@ -223,10 +224,12 @@ npm.cmd test
 
 `npm test` runs the validator tests, rebuilds the site and runs Playwright. To rerun just the browser tests against an existing build, use `npm run test:e2e`. Each test serves the staged files under `/games/` on a temporary loopback port.
 
-- **Desktop Chromium** checks the gallery install request, cancellation, manual guide, manifest, installability and service worker scope. It closes the online game, stops the server and disconnects the browser before checking both offline launch URLs and playing the game.
-- **Mobile** runs each game in portrait and landscape on emulated iPhone 14 and iPad Pro 11 profiles in WebKit and a Pixel 7 Android profile in Chromium. It checks the device-specific install guide, horizontal overflow, control sizes and whether controls are covered or clipped. Touch scenarios play a round of Bunny Balloons and exercise solo and shared controls in Ben's Black Dragon Battle. Chromium also checks that dragging the joystick moves the hero. These tests use browser emulation. Check physical devices for issues such as on-screen keyboard placement and safe areas.
+- **Desktop Chromium** checks the gallery install request, cancellation, manual guide, manifest, installability and offline gameplay.
+- **Mobile** runs separate online and offline tests for each game in portrait and landscape on emulated iPhone 14 and iPad Pro 11 profiles in WebKit and a Pixel 7 Android profile in Chromium. The online test opens the gallery's device-specific install guide. Both tests check the layout and play using touch. Bunny Balloons checks a full round and a byte-range request for the victory sound. Ben's Black Dragon Battle checks the forest image, joystick, attacks, pause and shared controls. Chromium also checks that dragging the joystick moves the hero.
 
-Run only the mobile tests with `npm run test:e2e -- tests/mobile.spec.mjs`. To isolate one device and orientation, use `npm run test:e2e -- --project="iPhone 14 landscape"`.
+Each offline test starts with a clean browser profile. It opens the game online, waits for cache readiness and verifies the service worker's scope and script. It then closes the game, stops the local server and disconnects the browser. A fresh tab must load both `index.html` and the game directory URL through the game's service worker before gameplay begins. Mobile tests use browser emulation. Check physical devices for Home Screen installation, on-screen keyboards and safe areas.
+
+Run all mobile tests with `npm run test:e2e -- tests/mobile.spec.mjs`. Run only offline mobile tests with `npm run test:e2e -- --grep "offline touch"`. To isolate one device and orientation, add `--project="iPhone 14 landscape"` to either command.
 
 Local tests simulate browser consent so they leave no desktop shortcuts. The GitHub runner also performs a real Chromium installation and launches the installed app offline in standalone mode. The Playwright step must pass before the workflow uploads the site. On failure, download **playwright-failures** from the Actions run within seven days. Open a trace with `npx playwright show-trace path/to/trace.zip`.
 
@@ -426,7 +429,7 @@ The workflow in `.github/workflows/pages.yml` runs on pushes to `main` or manual
 | `npm ci --ignore-scripts` and `node --test scripts/validate-game.test.mjs` | Install locked test dependencies and run build regression tests |
 | `node scripts/build-site.mjs` | Regenerate the index and stage the site |
 | `npx playwright install --with-deps --no-shell chromium webkit` | Install Chromium, WebKit and their Linux dependencies |
-| `xvfb-run -a npm run test:e2e` | Test the gallery, install and play each PWA offline, then check mobile layouts and touch controls |
+| `xvfb-run -a npm run test:e2e` | Test gallery installation, installed desktop apps offline and mobile touch gameplay online and offline |
 | `actions/upload-artifact@v7` | Keep Playwright diagnostics on failure |
 | `actions/upload-pages-artifact@v4` | Upload `_site/`, including the empty `.nojekyll` |
 | `actions/deploy-pages@v4` | Publish the artifact to the public site |
