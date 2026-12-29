@@ -3,6 +3,18 @@ import { expect } from '@playwright/test';
 // Every published slug needs a playable scenario. Use real controls and assert an outcome.
 export const gameplay = {
   async balloons(page) {
+    await expect(page.locator('input[type="password"], form')).toHaveCount(0);
+    for (const field of [
+      page.getByLabel('Secret word or phrase'),
+      page.getByLabel('Clue', { exact: false }),
+    ]) {
+      await expect(field).toHaveAttribute('type', 'text');
+      await expect(field).toHaveAttribute('data-1p-ignore', '');
+      await expect(field).toHaveAttribute('data-bwignore', '');
+      await expect(field).toHaveAttribute('data-lpignore', 'true');
+      await expect(field).toHaveAttribute('data-form-type', 'other');
+      await expect(field).toHaveAttribute('data-protonpass-ignore', 'true');
+    }
     // Player 2 wins once as the setter and twice as the guesser.
     for (const [round, guesses] of ['OMN', 'ABCDEF', 'OMN'].entries()) {
       await page.getByLabel('Secret word or phrase').fill('MOON');

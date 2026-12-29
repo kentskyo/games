@@ -53,11 +53,16 @@ async function moveStick(page, browserName) {
 export const touch = {
   async balloons(page) {
     const secret = page.getByLabel('Secret word or phrase');
+    await expect(secret).toHaveAttribute('type', 'text');
+    await expect(secret).toHaveClass(/\bmasked\b/);
+    await expect(secret).toHaveCSS('-webkit-text-security', 'disc');
     await secret.tap();
     await expect(secret).toBeFocused();
     await secret.fill('MOON');
     await page.getByRole('button', { name: 'Show secret' }).tap();
-    await expect(secret).toHaveAttribute('type', 'text');
+    await expect(secret).not.toHaveClass(/\bmasked\b/);
+    await expect(secret).toHaveCSS('-webkit-text-security', 'none');
+    await expect(page.getByRole('button', { name: 'Hide secret' })).toBeVisible();
     await page.getByRole('button', { name: /Lock it in/ }).tap();
     await page.getByRole('button', { name: /Ready to guess/ }).tap();
     await page.locator('#keys').scrollIntoViewIfNeeded();
