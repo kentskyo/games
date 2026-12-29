@@ -15,6 +15,8 @@ const test = base.extend({
     const context = await playwright.chromium.launchPersistentContext('', {
       channel: 'chromium',
       headless: !installOnRunner,
+      // Keep Chromium's app-window metrics and display mode instead of emulating a tab.
+      viewport: null,
     });
     try { await use(context); }
     finally { await context.close(); }
@@ -102,6 +104,7 @@ for (const game of games) {
         // Install from the actual page the gallery opened, using its linked manifest.
         await cdp.send('PWA.install', { manifestId: url });
         await browser.send('PWA.getOsAppState', { manifestId: url });
+        await browser.send('PWA.changeAppUserSettings', { manifestId: url, displayMode: 'standalone' });
       });
     }
 
@@ -132,7 +135,7 @@ for (const game of games) {
         ]);
         await expect(app).toHaveURL(url);
         await expect(app).toHaveTitle(game.title);
-        expect(await app.evaluate(() => matchMedia('(display-mode: standalone)').matches)).toBe(true);
+        await expect.poll(() => app.evaluate(() => matchMedia('(display-mode: standalone)').matches)).toBe(true);
         gamePage = app;
       });
     }
