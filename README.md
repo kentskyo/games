@@ -2,17 +2,41 @@
 
 A public, automatically updated gallery for browser games and interactive HTML, CSS, and JavaScript artifacts. The repository is called **games**. Visitors need only a web browser and do not have to sign in or install anything.
 
-Bunny Balloons is included as the first playable game. The gallery itself is responsive, searchable by title, description, or tag, and generated from the games in the repository.
+## Published games
+
+Open the [games gallery](https://kentskyo.com/games/) to search by title, description or tag, or follow a play link below.
+
+| Play | Players | Guide | Offline play |
+|---|---|---|---|
+| [Ben's Black Dragon Battle](https://kentskyo.com/games/bens-black-dragon-battle/) | Solo, local co-op or duel | [Controls, heroes and saves](games/bens-black-dragon-battle/README.md) | Yes, after the game caches its files |
+| [Bunny Balloons](https://kentskyo.com/games/balloons/) | Two players sharing a device | [Rules and scoring](games/balloons/README.md) | Yes, after the game caches its files |
+
+## Install games as PWAs
+
+**Open [Bunny Balloons](https://kentskyo.com/games/balloons/) or [Ben's Black Dragon Battle](https://kentskyo.com/games/bens-black-dragon-battle/) while online.** Each game is a progressive web app (PWA) with its own icon and offline files. Use the browser menu on the game page. Repeat for the other game if you want both. The gallery itself needs a connection.
+
+| Device and browser | Steps from the game page |
+|---|---|
+| Safari on [iPhone](https://support.apple.com/guide/iphone/iphea86e5236/ios) or [iPad](https://support.apple.com/guide/ipad/ipad8f1f7a29/ipados) | Tap **Share** → **Add to Home Screen**. Expand **View More** if needed. Enable **Open as Web App** if shown, then tap **Add**. |
+| [Chrome on Android](https://support.google.com/chrome/answer/9658361?hl=en&co=GENIE.Platform%3DAndroid) | Tap **⋮** → **Install and create shortcut** → **Install**. Some versions show **Add to Home screen** → **Install app**. |
+| [Chrome on desktop](https://support.google.com/chrome/answer/9658361?hl=en&co=GENIE.Platform%3DDesktop) | Select the install icon in the address bar or choose **⋮** → **Cast, save, and share** → **Install page as app**. Confirm installation. |
+| [Edge on desktop](https://learn.microsoft.com/en-us/microsoft-edge/progressive-web-apps/ux#installing-a-pwa) | Select **App available** in the address bar, then **Install**. |
+| [Safari on Mac](https://support.apple.com/en-us/104996) (macOS 14 or later) | Choose **File** → **Add to Dock**, check the name and click **Add**. |
+
+### Check offline play before a trip
+
+1. Launch each game from its new icon **while still online**. Wait for **Game cached for offline play** below the word form in Bunny Balloons or on the title screen in Ben's game. Turn the device sideways for Ben's game.
+2. Close the game, disconnect from the network and reopen it from the icon. Try a round of Bunny Balloons or start **Single Player** in Ben's game.
+3. If the game says **Online play only** or fails to reopen, reconnect and open the direct game link in a regular browser window. Check that the browser allows site storage, then retry from the icon. Open the app online again to pick up future updates.
+
+Bunny Balloons resets the match when the page reloads. Ben's game saves campaign progress on the device. Start your adventure in the app you plan to keep using because [Safari web apps on Mac](https://support.apple.com/en-us/104996) store data separately from Safari tabs. Clearing site data can erase both progress and downloaded files.
 
 ## 1. Live website and project location
-
-The repository is published and was verified in a browser on December 21, 2026.
 
 | Resource | Address |
 |---|---|
 | GitHub repository | [github.com/kentskyo/games](https://github.com/kentskyo/games) |
 | Public game gallery | [kentskyo.com/games/](https://kentskyo.com/games/) |
-| Bunny Balloons | [kentskyo.com/games/balloons/](https://kentskyo.com/games/balloons/) |
 | Future game | `https://kentskyo.com/games/SLUG/` |
 | GitHub Pages gallery alias | [kentskyo.github.io/games/](https://kentskyo.github.io/games/) |
 | GitHub Pages game alias | [kentskyo.github.io/games/balloons](https://kentskyo.github.io/games/balloons) |
@@ -41,9 +65,20 @@ games/                          # repository root
 │   └── workflows/
 │       └── pages.yml           # automatic Pages build and deployment
 ├── games/
-│   └── balloons/
-│       ├── index.html          # Bunny Balloons
-│       └── meta.json           # optional gallery metadata
+│   ├── balloons/
+│   │   ├── README.md           # player guide
+│   │   ├── index.html
+│   │   ├── game.webmanifest    # app identity, launch path and icons
+│   │   ├── sw.js               # offline cache
+│   │   ├── meta.json           # optional gallery metadata
+│   │   ├── sugoi.wav
+│   │   └── …                   # app icons
+│   └── bens-black-dragon-battle/
+│       ├── README.md
+│       ├── index.html
+│       ├── game.webmanifest    # app identity, launch path and icons
+│       ├── sw.js               # offline cache
+│       └── …                   # metadata, scripts, styles and artwork
 ├── scripts/
 │   ├── build-index.mjs         # discover games and generate games.json
 │   └── build-site.mjs          # generate index and stage deployable site
@@ -62,9 +97,8 @@ _site/                          # published site root
 ├── .nojekyll
 ├── index.html                  # /games/
 ├── games.json
-└── balloons/
-    ├── index.html              # /games/balloons/
-    └── meta.json
+├── balloons/                   # /games/balloons/
+└── bens-black-dragon-battle/   # /games/bens-black-dragon-battle/
 ```
 
 The public site has one folder for each game directly under its root. This mapping keeps the short URLs while retaining the organized source directories.
@@ -134,7 +168,7 @@ The repository uses a custom GitHub Actions workflow. If you ever need to restor
 3. Skip the suggested Static HTML and Jekyll workflow templates. The project's `.github/workflows/pages.yml` is already configured to generate the gallery and stage the correct URL layout.
 4. Open [Actions](https://github.com/kentskyo/games/actions), select **Deploy games to GitHub Pages**, click **Run workflow**, select `main`, and run it.
 
-After both the build and deployment jobs succeed, open the [public gallery](https://kentskyo.com/games/) and the [direct Bunny Balloons URL](https://kentskyo.com/games/balloons/).
+After both jobs succeed, check the [public gallery](https://kentskyo.com/games/) and the direct links under [Published games](#published-games).
 
 Future pushes to `main` trigger this workflow automatically.
 ## 5. Local preview and testing
@@ -149,6 +183,7 @@ python -m http.server 8000 --directory _site
 Open these links in your browser:
 
 - Gallery — [http://localhost:8000/](http://localhost:8000/)
+- Ben's Black Dragon Battle — [http://localhost:8000/bens-black-dragon-battle/](http://localhost:8000/bens-black-dragon-battle/)
 - Bunny Balloons — [http://localhost:8000/balloons/](http://localhost:8000/balloons/)
 
 The local preview reproduces the public file layout below the GitHub Pages project prefix. Press Ctrl+C in the terminal to stop the server.
@@ -339,6 +374,18 @@ The workflow in `.github/workflows/pages.yml` runs on pushes to `main` or manual
 The deployment job runs after the build job has succeeded, with the `github-pages` environment and the required Pages and identity-token permissions. The workflow's concurrency setting prevents overlapping deployments.
 
 ## 11. Routine updates
+
+Keep a player guide in `games/<slug>/README.md` for each published game. Include the play link, player count, controls, objective, save behavior and offline support. Update the [published games table](#published-games) when adding or removing a game. The build copies these guides into the public game folders, so keep private notes elsewhere.
+
+### Update an offline game
+
+Keep each manifest and service worker inside its game folder. Use `./` for the manifest's `id`, `start_url` and `scope` so each game opens at its own URL locally and on Pages. Games on this domain share cache storage, so each worker must clean up only its own cache prefix.
+
+1. When changing game code or assets, update the file list as needed and bump the cache version in the affected worker ([Bunny Balloons](games/balloons/sw.js) or [Ben's Black Dragon Battle](games/bens-black-dragon-battle/sw.js)). Documentation-only edits need no cache change.
+2. Rebuild and preview on localhost. Open both games online and wait for each cache confirmation. Stop the local server and reopen each direct URL. Test the Bunny Balloons victory cheer and a solo adventure in Ben's game.
+3. Reconnect and reopen the updated game. Its worker downloads a fresh set of files during installation. Skipping the version change can leave offline players on an older release.
+
+### Commit and publish
 
 From the repository root, after adding, modifying, or removing games:
 
