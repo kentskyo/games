@@ -13,7 +13,9 @@ Open the [games gallery](https://kentskyo.com/games/) to search by title, descri
 
 ## Install games as PWAs
 
-**Open [Bunny Balloons](https://kentskyo.com/games/balloons/) or [Ben's Black Dragon Battle](https://kentskyo.com/games/bens-black-dragon-battle/) while online.** Each game is a progressive web app (PWA) with its own icon and offline files. Use the browser menu on the game page. Repeat for the other game if you want both. The gallery itself needs a connection.
+**Choose Install next to a game in the [gallery](https://kentskyo.com/games/)** and confirm the browser prompt. If the game opens with instructions, follow them on that page. Select **How to install** in the gallery to preview the steps for any supported device. **Open** skips installation and starts the game in your browser.
+
+Each game is a progressive web app (PWA) with its own icon and offline files. Install each game separately while online. If you prefer the browser menu, open [Bunny Balloons](https://kentskyo.com/games/balloons/) or [Ben's Black Dragon Battle](https://kentskyo.com/games/bens-black-dragon-battle/) first. The gallery itself needs a connection.
 
 | Device and browser | Steps from the game page |
 |---|---|
@@ -65,6 +67,7 @@ games/                          # repository root
 │   └── workflows/
 │       └── pages.yml           # automatic Pages build and deployment
 ├── games/
+│   ├── install.js              # shared installation guide
 │   ├── balloons/
 │   │   ├── README.md           # player guide
 │   │   ├── index.html
@@ -96,6 +99,7 @@ During the build, `scripts/build-site.mjs` generates a separate, ignored `_site/
 _site/                          # published site root
 ├── .nojekyll
 ├── index.html                  # /games/
+├── install.js                  # /games/install.js
 ├── games.json
 ├── balloons/                   # /games/balloons/
 └── bens-black-dragon-battle/   # /games/bens-black-dragon-battle/
@@ -380,6 +384,8 @@ Keep a player guide in `games/<slug>/README.md` for each published game. Include
 ### Update an offline game
 
 Keep each manifest and service worker inside its game folder. Use `./` for the manifest's `id`, `start_url` and `scope` so each game opens at its own URL locally and on Pages. Games on this domain share cache storage, so each worker must clean up only its own cache prefix.
+
+The gallery shows **Install** for games tagged `PWA` in `meta.json`. Before adding that tag, provide `game.webmanifest` and `icon-192.png` in the game folder and support the `#install` link as in [Bunny Balloons](games/balloons/index.html). The [Web Install API](https://developer.mozilla.org/en-US/docs/Web/API/Navigator/install) targets that game's manifest directly where available. The fallback opens the game with [shared instructions](games/install.js) and offers a native button if the browser supplies a [beforeinstallprompt event](https://developer.mozilla.org/en-US/docs/Web/API/Window/beforeinstallprompt_event).
 
 1. When changing game code or assets, update the file list as needed and bump the cache version in the affected worker ([Bunny Balloons](games/balloons/sw.js) or [Ben's Black Dragon Battle](games/bens-black-dragon-battle/sw.js)). Documentation-only edits need no cache change.
 2. Rebuild and preview on localhost. Open both games online and wait for each cache confirmation. Stop the local server and reopen each direct URL. Test the Bunny Balloons victory cheer and a solo adventure in Ben's game.

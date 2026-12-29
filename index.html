@@ -30,13 +30,18 @@
     label { display: block; color: var(--muted); font-size: .85rem; margin-bottom: 8px; font-weight: 600; }
     input { width: 100%; color: var(--text); background: #141a1d; border-radius: 12px; border: 1px solid var(--line); padding: 13px 15px; font: inherit; }
     input::placeholder { color: #a3b0b3; }
-    a:focus-visible, input:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
-    .status { margin: 0 0 16px; color: var(--muted); font-size: .92rem; line-height: 1.5; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 20px; }
+    :focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+    button { cursor: pointer; font: inherit; }
+    .tools { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+    .status { margin: 0; color: var(--muted); font-size: .92rem; line-height: 1.5; }
+    #help { background: none; border: none; color: var(--accent); font-size: .94rem; font-weight: 600; padding: 12px 0; }
+    #help:hover { text-decoration: underline; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 20px; }
     .card {
       display: flex; flex-direction: column; text-decoration: none; background: var(--surface); border: 1px solid var(--line);
-      border-radius: 20px; overflow: hidden; min-height: 250px; max-width: 440px; transition: transform .15s, border-color .15s;
+      position: relative; border-radius: 20px; min-height: 250px; transition: transform .15s, border-color .15s;
     }
+    .card:only-child { max-width: 550px; }
     .card:hover { transform: translateY(-4px); border-color: var(--accent); }
     .card-content { display: flex; flex-direction: column; align-items: flex-start; gap: 13px; flex: 1; padding: 25px; }
     .card-heading { display: flex; width: 100%; justify-content: space-between; align-items: flex-start; gap: 14px; }
@@ -44,9 +49,18 @@
     .card-description { margin: 0; color: var(--muted); line-height: 1.55; overflow-wrap: anywhere; }
     .tags { display: flex; flex-wrap: wrap; gap: 7px; }
     .tag { border: 1px solid #3b484c; background: #252f32; border-radius: 999px; padding: 4px 9px; color: #d4e1e0; font-size: .76rem; overflow-wrap: anywhere; }
-    .card-footer { margin-top: auto; padding-top: 14px; display: flex; width: 100%; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+    .card-footer { margin-top: auto; padding-top: 14px; display: flex; width: 100%; flex-wrap: wrap; align-items: center; gap: 10px; }
     time { color: var(--muted); font-size: .8rem; }
-    .play { display: inline-flex; gap: 8px; align-items: center; color: #132913; font-weight: 750; font-size: .94rem; background: var(--accent); border-radius: 10px; padding: 10px 14px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-left: auto; }
+    .play, .install { display: inline-flex; gap: 8px; align-items: center; justify-content: center; font-weight: 750; font-size: .94rem; border-radius: 10px; padding: 10px 16px; min-height: 44px; text-decoration: none; }
+    .play { background: var(--accent); color: #132913; }
+    .card .play::after { content: ""; position: absolute; inset: 0; border-radius: 20px; }
+    .install { position: relative; z-index: 1; background: transparent; border: 1px solid #627c64; color: var(--accent); }
+    .install:hover { background: #293d31; }
+    .install:disabled { cursor: progress; opacity: .65; }
+    .install-result { margin: 0; font-size: .9rem; line-height: 1.5; }
+    .install-result:empty { display: none; }
+    .install-result a { position: relative; z-index: 1; color: var(--accent); }
     .symbol { flex: none; display: grid; place-items: center; width: 58px; height: 58px; border: 1px solid #456054; background: #263b32; border-radius: 15px; font-size: 27px; }
     .empty { color: var(--muted); text-align: center; padding: 48px 16px; border: 1px dashed var(--line); border-radius: 15px; }
     footer { border-top: 1px solid var(--line); padding: 24px 0; color: var(--muted); font-size: .86rem; }
@@ -55,7 +69,9 @@
       header { padding: 20px 0; }
       main { padding-top: 42px; }
       .search { flex-basis: 100%; }
-      .card { max-width: none; }
+      .card-content { padding: 20px; }
+      .actions { width: 100%; }
+      .actions > * { flex: 1; padding-inline: 8px; }
       .intro { margin-bottom: 28px; }
     }
     @media(prefers-reduced-motion: reduce) { .card { transition: none; } .card:hover { transform: none; } }
@@ -67,19 +83,32 @@
     <div class="intro">
       <div>
         <h1>Play &amp; explore.</h1>
-        <p>Browser games and interactive experiments. Jump into any experience and play right away.</p>
+        <p>Play in your browser or install a game on your device to play offline.</p>
       </div>
       <div class="search">
         <label for="search">Find an experience</label>
         <input type="search" id="search" placeholder="Search games or tags" autocomplete="off">
       </div>
     </div>
-    <p class="status" id="status" aria-live="polite">Loading experiences…</p>
+    <div class="tools">
+      <p class="status" id="status" aria-live="polite">Loading experiences…</p>
+      <button id="help" aria-haspopup="dialog">How to install</button>
+    </div>
     <div class="grid" id="gallery"></div>
+    <template id="install-button">
+      <button class="install" type="button">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>
+        </svg>
+        Install
+      </button>
+    </template>
     <noscript><p>Enable JavaScript to view the full gallery. You can still <a href="./balloons/">play Bunny Balloons</a>.</p></noscript>
   </main>
   <footer class="container">Free to play · No sign-in required</footer>
   <script type="module">
+    import { showInstallGuide } from './install.js';
+    document.querySelector('#help').onclick = () => showInstallGuide();
     const search = document.querySelector('#search');
     const gallery = document.querySelector('#gallery');
     const status = document.querySelector('#status');
@@ -93,14 +122,38 @@
       return node;
     };
 
+    async function installGame(game, button, result) {
+      const page = new URL(game.url, location.href);
+      const guide = new URL('#install', page);
+      if (typeof navigator.install !== 'function') {
+        location.assign(guide);
+        return;
+      }
+      button.disabled = true;
+      result.replaceChildren();
+      try {
+        await navigator.install({ manifest: new URL('game.webmanifest', page).href, manifestId: page.href });
+        result.textContent = 'Open the app online once and wait for “Game cached for offline play”.';
+      } catch (error) {
+        const link = element('a', '', 'Install from the game page');
+        link.href = guide;
+        result.append(error.name === 'AbortError' ? 'Installation canceled. ' : 'Need another way? ', link);
+      } finally {
+        button.disabled = false;
+      }
+    }
+
     function cardFor(game) {
-      const card = element('a', 'card');
-      card.href = game.url;
-      card.setAttribute('aria-label', 'Open ' + game.title);
+      const card = element('article', 'card');
+      const installable = game.tags.includes('PWA');
       const content = element('div', 'card-content');
       const heading = element('div', 'card-heading');
       heading.append(element('h2', '', game.title));
-      const symbol = element('span', 'symbol', game.slug === 'balloons' ? '🐰' : game.slug === 'bens-black-dragon-battle' ? '🐉' : '✦');
+      const symbol = installable ? element('img', 'symbol') : element('span', 'symbol', '✦');
+      if (installable) {
+        symbol.alt = '';
+        symbol.src = game.url + 'icon-192.png';
+      }
       symbol.setAttribute('aria-hidden', 'true');
       heading.append(symbol);
       content.append(heading);
@@ -116,9 +169,22 @@
         time.dateTime = game.date;
         footer.append(time);
       }
-      const play = element('span', 'play', 'Open →');
-      footer.append(play);
+      const actions = element('div', 'actions');
+      const play = element('a', 'play', 'Open →');
+      play.href = game.url;
+      play.setAttribute('aria-label', 'Open ' + game.title);
+      actions.append(play);
+      footer.append(actions);
       content.append(footer);
+      if (installable) {
+        const install = document.querySelector('#install-button').content.firstElementChild.cloneNode(true);
+        install.setAttribute('aria-label', 'Install ' + game.title);
+        const result = element('p', 'install-result');
+        result.setAttribute('role', 'status');
+        install.onclick = () => installGame(game, install, result);
+        actions.append(install);
+        content.append(result);
+      }
       card.append(content);
       return card;
     }

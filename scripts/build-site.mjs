@@ -25,6 +25,7 @@ await mkdir(site);
 for (const file of ['index.html', 'games.json', '.nojekyll']) {
   await copyFile(path.join(root, file), path.join(site, file));
 }
+await copyFile(path.join(root, 'games', 'install.js'), path.join(site, 'install.js'));
 
 // Publish every game directly at /<slug>/, while preserving its assets.
 for (const { slug } of games) {

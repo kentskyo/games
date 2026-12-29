@@ -1,5 +1,5 @@
 const prefix = 'bunny-balloons-v'
-const version = prefix + '1'
+const version = prefix + '2'
 const base = self.registration.scope
 const files = [
   'index.html', 'sugoi.wav', 'game.webmanifest',

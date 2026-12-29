@@ -6,6 +6,9 @@
 <link rel="manifest" href="./game.webmanifest">
 <link rel="apple-touch-icon" href="./apple.png">
 <link rel="icon" href="./icon-192.png">
+<script>
+if(location.hash==='#install')import('../install.js').then(m=>m.showInstallGuide(document.title))
+</script>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#443352;background:linear-gradient(#8cdafa,#dcf8ff 80%);font: bold 17px "Trebuchet MS",sans-serif;min-height:100svh;position:relative;isolation:isolate;padding:24px 4vw 65px}
 button,input{font:inherit;color:inherit}button{cursor:pointer;background:#fffdf4;border:2.5px solid;border-radius:16px;box-shadow:0 4px #443352;padding:10px 16px;transition:.12s}button:hover:enabled{transform:translateY(-2px);filter:brightness(1.04)}button:active:enabled{transform:translateY(3px);box-shadow:none}button:focus-visible,input:focus{outline:4px solid #795ac9;outline-offset:2px}
