@@ -93,6 +93,7 @@ for (const game of games) {
       const app = await cdp.send('Page.getAppManifest');
       expect(app.url).toBe(manifest);
       expect(app.errors).toEqual([]);
+      expect((await cdp.send('Page.getAppId')).appId, 'Chromium app identity must match the gallery request').toBe(url);
       expect((await cdp.send('Page.getInstallabilityErrors')).installabilityErrors).toEqual([]);
     });
 

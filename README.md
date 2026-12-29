@@ -395,7 +395,7 @@ Use short, unique slugs made of lowercase letters, digits, and hyphens. For exam
 Use [Bunny Balloons](games/balloons/) as a working example. The same checks run locally and in the Pages build.
 
 - Include a nonempty `README.md` player guide, a titled `index.html` and a valid `meta.json` with the `PWA` tag.
-- Link `game.webmanifest` and an Apple touch PNG from the HTML. Give the manifest a name, set `id`, `start_url` and `scope` to `./`, and use `standalone` display. Declare general-purpose `icon-192.png` and `icon-512.png`. The build checks PNG dimensions against the manifest.
+- Link `game.webmanifest` and an Apple touch PNG from the HTML. Give the manifest a name, omit `id`, set `start_url` and `scope` to `./`, and use `standalone` display. Declare general-purpose `icon-192.png` and `icon-512.png`. The build checks PNG dimensions against the manifest.
 - Register `./sw.js` from an inline or linked script. Show **Game cached for offline play** when ready. Handle `#install` with the shared `../install.js` guide.
 - Follow the existing classic workers' install, activate and fetch handlers. Use a game-specific cache prefix and a literal `const files = ['index.html', ...]` array in `sw.js`. Include the manifest, icons and gameplay assets. Check exact filename case, including in nested folders.
 - Add an [offline gameplay test](#automated-browser-tests) for the game before publishing.
@@ -431,7 +431,7 @@ Keep a player guide in `games/<slug>/README.md` for each published game. Include
 
 ### Update an offline game
 
-Keep each manifest and service worker inside its game folder. Use `./` for the manifest's `id`, `start_url` and `scope` so each game opens at its own URL locally and on Pages. Games on this domain share cache storage, so each worker must clean up only its own cache prefix.
+Keep each manifest and service worker inside its game folder. Use `./` for `start_url` and `scope`. Omit the [manifest ID](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Manifest/Reference/id) so the browser uses the game's launch URL as its identity. An explicit `"id": "./"` resolves to the site root and makes different games share an identity. Games on this domain also share cache storage, so each worker must clean up only its own cache prefix.
 
 The gallery shows **Install** for games tagged `PWA` in `meta.json`. Before adding that tag, provide `game.webmanifest` and `icon-192.png` in the game folder and support the `#install` link as in [Bunny Balloons](games/balloons/index.html). The [Web Install API](https://developer.mozilla.org/en-US/docs/Web/API/Navigator/install) targets that game's manifest directly where available. The fallback opens the game with [shared instructions](games/install.js) and offers a native button if the browser supplies a [beforeinstallprompt event](https://developer.mozilla.org/en-US/docs/Web/API/Window/beforeinstallprompt_event).
 

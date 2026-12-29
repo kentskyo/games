@@ -35,7 +35,9 @@ function validateManifest(text, asset, icons, report) {
   try { manifest = JSON.parse(text.replace(/^\uFEFF/, '')); }
   catch (error) { report(file + ': ' + error.message); return; }
   if (typeof manifest?.name !== 'string' || !manifest.name.trim()) report(file + ': missing app name.');
-  for (const [key, value] of Object.entries({ id: './', scope: './', start_url: './', display: 'standalone' })) {
+  // An explicit "./" ID resolves against the origin, giving every game the same identity.
+  if (manifest?.id !== undefined) report(file + ': omit id so the app inherits its game-specific start_url.');
+  for (const [key, value] of Object.entries({ scope: './', start_url: './', display: 'standalone' })) {
     if (manifest?.[key] !== value) report(file + ': set ' + key + ' to "' + value + '".');
   }
   const required = new Set(icons.keys());

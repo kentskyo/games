@@ -62,11 +62,12 @@ test('index-only builds reject broken installation metadata, links and actual ic
   await edit(bunny + 'index.html', 'rel="manifest"', 'rel="other"');
   await edit(bunny + 'index.html', '#install', '#other');
   await edit(dragon + 'game.webmanifest', '"scope":"./"', '"scope":"/"');
+  await edit(dragon + 'game.webmanifest', '"name":', '"id":"./","name":');
   await cp(file(dragon + 'icon-192.png'), file(dragon + 'icon-512.png'));
   await rm(file(dragon + 'apple.png'));
   await rm(file('games/install.js'));
   reject([/install\.js must export/, /meta\.json is required/, /balloons\/game\.webmanifest:/,
-    /rel="manifest"/, /#install/, /set scope/, /icon-512\.png must be a 512x512 PNG/, /apple\.png/], 'build-index');
+    /rel="manifest"/, /#install/, /set scope/, /omit id/, /icon-512\.png must be a 512x512 PNG/, /apple\.png/], 'build-index');
 });
 
 test('checks linked registration scripts, cache coverage, case and cache isolation', async t => {

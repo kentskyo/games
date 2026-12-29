@@ -1,5 +1,5 @@
 {
- "id":"./","name":"Ben's Black Dragon Battle","short_name":"Ben's Battle",
+ "name":"Ben's Black Dragon Battle","short_name":"Ben's Battle",
  "description":"Choose your animal and defend Moonwood alone or together.",
  "start_url":"./","scope":"./","display":"standalone","background_color":"#061829","theme_color":"#071c2a",
  "icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]
