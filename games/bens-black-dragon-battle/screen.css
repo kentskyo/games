@@ -1,6 +1,7 @@
 body{background:#061829}
 main{inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);width:auto;height:auto}
 #rotate{display:none!important}
+#pause{min-height:32px}
 #offline{font-size:clamp(11px,1.5vmin,16px);margin-top:1vh;color:#c6eae0}
 .home h1{font-size:min(6vw,8vh);line-height:.97}
 .home h1 small{font-size:.47em;letter-spacing:.08em;margin:.29em 0}
@@ -48,6 +49,8 @@ main{inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-ins
  #pause{transform:translateY(1vh)}
 }
 @media(max-height:530px) and (orientation:landscape){
+ #menu.home{padding-top:12svh}
+ .home button{min-height:32px}
  .panel,.panel button{font-size:13px}.panel{max-width:94vw}
  .panel .gold{font-size:16px}.home .gold{font-size:4vh}.home label{font-size:2.4vh}
  .key,.heal{font-size:2.4vmin}

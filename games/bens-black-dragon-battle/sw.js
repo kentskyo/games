@@ -1,4 +1,4 @@
-const version='ben-battle-v4.6'
+const version='ben-battle-v4.7'
 const base=self.registration.scope
 const files=['index.html','game.js','art.js','battle.js','duel.js','screen.css','forest.jpg','title.jpg','icon-192.png','icon-512.png','apple.png','game.webmanifest'].map(f=>new URL(f,base).href)
 self.addEventListener('install',event=>event.waitUntil((async()=>{

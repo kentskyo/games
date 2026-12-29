@@ -89,7 +89,10 @@ games/                          # repository root
 │   └── validate-game.test.mjs  # build regression tests
 ├── tests/
 │   ├── gallery.spec.mjs        # Playwright installation and offline checks
-│   └── gameplay.mjs            # player actions and expected outcomes by slug
+│   ├── gameplay.mjs            # offline player actions and outcomes by slug
+│   ├── mobile.spec.mjs         # mobile gallery and viewport checks
+│   ├── touch.mjs               # control layouts and touch gameplay by slug
+│   └── site.mjs                # staged gallery list and local test server
 ├── playwright.config.mjs
 ├── package.json
 ├── package-lock.json
@@ -128,7 +131,7 @@ The build copies game assets recursively, preserving the internal directory stru
 
 - Access to the existing GitHub repository to push changes. Visitors do not need a GitHub account.
 - Git for committing and pushing files. Download it from [git-scm.com](https://git-scm.com/downloads).
-- Node.js for local builds. GitHub Actions uses Node.js 24. The static build needs no packages. The browser tests use npm and Playwright's Chromium build.
+- Node.js for local builds. GitHub Actions uses Node.js 24. The static build needs no packages. The browser tests use npm and Playwright's Chromium and WebKit builds.
 - Python 3 for the optional local HTTP server.
 - GitHub CLI (`gh`) is optional. The GitHub website and ordinary Git commands are sufficient.
 
@@ -210,19 +213,24 @@ node scripts/build-index.mjs
 
 ### Automated browser tests
 
-From the repository root, install the locked developer dependencies and browser once, then run the full suite.
+From the repository root, install the locked developer dependencies and browsers once, then run the full suite.
 
 ```powershell
 npm.cmd ci --ignore-scripts
-npx.cmd playwright install --no-shell chromium
+npx.cmd playwright install --no-shell chromium webkit
 npm.cmd test
 ```
 
-`npm test` runs the validator tests, rebuilds the site and runs Playwright. To rerun just the browser tests against an existing build, use `npm run test:e2e`. Each test serves the staged files under `/games/` on a temporary loopback port. It checks the gallery's install request, cancellation, manual guide, manifest, Chromium installability and service worker scope. It closes the online game, stops the server and disconnects the browser before checking both offline launch URLs and playing the game.
+`npm test` runs the validator tests, rebuilds the site and runs Playwright. To rerun just the browser tests against an existing build, use `npm run test:e2e`. Each test serves the staged files under `/games/` on a temporary loopback port.
+
+- **Desktop Chromium** checks the gallery install request, cancellation, manual guide, manifest, installability and service worker scope. It closes the online game, stops the server and disconnects the browser before checking both offline launch URLs and playing the game.
+- **Mobile** runs each game in portrait and landscape on emulated iPhone 14 and iPad Pro 11 profiles in WebKit and a Pixel 7 Android profile in Chromium. It checks the device-specific install guide, horizontal overflow, control sizes and whether controls are covered or clipped. Touch scenarios play a round of Bunny Balloons and exercise solo and shared controls in Ben's Black Dragon Battle. Chromium also checks that dragging the joystick moves the hero. These tests use browser emulation. Check physical devices for issues such as on-screen keyboard placement and safe areas.
+
+Run only the mobile tests with `npm run test:e2e -- tests/mobile.spec.mjs`. To isolate one device and orientation, use `npm run test:e2e -- --project="iPhone 14 landscape"`.
 
 Local tests simulate browser consent so they leave no desktop shortcuts. The GitHub runner also performs a real Chromium installation and launches the installed app offline in standalone mode. The Playwright step must pass before the workflow uploads the site. On failure, download **playwright-failures** from the Actions run within seven days. Open a trace with `npx playwright show-trace path/to/trace.zip`.
 
-For every new game, add an async function keyed by its exact slug to [tests/gameplay.mjs](tests/gameplay.mjs). It receives the offline Playwright page. Exercise real controls and assert a meaningful outcome. The suite reads every entry in `_site/games.json` and fails if a game has no scenario. Update its scenario whenever you change the controls or rules.
+For every new game, add an async function keyed by its exact slug to both [tests/gameplay.mjs](tests/gameplay.mjs) for offline play and [tests/touch.mjs](tests/touch.mjs) for mobile play. Each receives a Playwright page. Use the game's controls and assert a meaningful outcome. In the mobile scenario, check the control layout and use touch input such as `locator.tap()`. The suite reads every entry in `_site/games.json` and fails if either scenario is missing. Update both scenarios whenever you change the controls or rules.
 
 ## 6. Publish a game created in chat
 
@@ -285,7 +293,7 @@ Set-Location "D:\workspace\games"
 
 npm.cmd test
 git status
-git add games/ games.json tests/gameplay.mjs README.md
+git add games/ games.json tests/gameplay.mjs tests/touch.mjs README.md
 git diff --cached --stat
 git commit -m "Add Memory Match game"
 git push
@@ -398,7 +406,7 @@ Use [Bunny Balloons](games/balloons/) as a working example. The same checks run 
 - Link `game.webmanifest` and an Apple touch PNG from the HTML. Give the manifest a name, omit `id`, set `start_url` and `scope` to `./`, and use `standalone` display. Declare general-purpose `icon-192.png` and `icon-512.png`. The build checks PNG dimensions against the manifest.
 - Register `./sw.js` from an inline or linked script. Show **Game cached for offline play** when ready. Handle `#install` with the shared `../install.js` guide.
 - Follow the existing classic workers' install, activate and fetch handlers. Use a game-specific cache prefix and a literal `const files = ['index.html', ...]` array in `sw.js`. Include the manifest, icons and gameplay assets. Check exact filename case, including in nested folders.
-- Add an [offline gameplay test](#automated-browser-tests) for the game before publishing.
+- Add [offline and mobile gameplay tests](#automated-browser-tests) for the game before publishing.
 
 The validator reads source files without running game code. It checks common literal references in HTML, CSS and JavaScript against the cache list. It cannot prove that dynamically constructed URLs, browser installation prompts or offline gameplay work. Run the [offline test](#check-offline-play-before-a-trip) as well. To test the validator itself, run `node --test scripts/validate-game.test.mjs`. The tests change disposable game copies.
 
@@ -417,8 +425,8 @@ The workflow in `.github/workflows/pages.yml` runs on pushes to `main` or manual
 | `actions/configure-pages@v5` | Configure Pages deployment |
 | `npm ci --ignore-scripts` and `node --test scripts/validate-game.test.mjs` | Install locked test dependencies and run build regression tests |
 | `node scripts/build-site.mjs` | Regenerate the index and stage the site |
-| `npx playwright install --with-deps --no-shell chromium` | Install Chromium and its Linux dependencies |
-| `xvfb-run -a npm run test:e2e` | Test the gallery, install each PWA and play it offline on a virtual display |
+| `npx playwright install --with-deps --no-shell chromium webkit` | Install Chromium, WebKit and their Linux dependencies |
+| `xvfb-run -a npm run test:e2e` | Test the gallery, install and play each PWA offline, then check mobile layouts and touch controls |
 | `actions/upload-artifact@v7` | Keep Playwright diagnostics on failure |
 | `actions/upload-pages-artifact@v4` | Upload `_site/`, including the empty `.nojekyll` |
 | `actions/deploy-pages@v4` | Publish the artifact to the public site |
