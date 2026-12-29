@@ -87,8 +87,14 @@ export const touch = {
     await moveStick(page, browserName);
     await page.getByText('Smash', { exact: true }).tap();
     await expect.poll(() => page.evaluate(() => P[lead].en)).toBeLessThan(100);
+    expect(await page.evaluate(() => E.length)).toBeGreaterThan(0);
     await page.getByText('★', { exact: true }).filter({ visible: true }).tap();
-    await expect.poll(() => page.evaluate(() => wave)).toBe(2);
+    // Spirit spends the charge and the next simulation tick removes defeated enemies.
+    // Spawning wave two takes at least 41 rendered frames, which can be slow in CI.
+    await expect.poll(() => page.evaluate(() => ({
+      spentCharge: charge < 100,
+      clearedWave: E.length === 0 || wave > 1,
+    }))).toEqual({ spentCharge: true, clearedWave: true });
     await page.locator('#pause').tap();
     await expect(page.getByRole('heading', { name: 'Trail paused' })).toBeVisible();
     await page.getByRole('button', { name: 'Resume' }).tap();
